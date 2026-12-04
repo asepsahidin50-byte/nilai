@@ -1055,162 +1055,171 @@
                       <i data-lucide="upload" class="w-4 h-4"></i>
                       <span>Impor Excel (.XLSX)</span>
                     </button>
+                    <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImportFile(event)" />
                     <button type="button" onclick="exportToExcel()" class="px-3 py-2 rounded-xl bg-emerald-600/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-600/20 transition flex items-center gap-1.5">
                       <i data-lucide="download" class="w-4 h-4"></i>
                       <span>Ekspor Excel (.XLSX)</span>
                     </button>
-                    <input type="file" id="excel-file-input" accept=".xlsx, .xls" class="hidden" onchange="handleExcelImportFile(event)" />
                   </div>
                 </div>
 
-                <!-- Form Input Nilai + Catatan Penugasan -->
-                <form onsubmit="handleSaveStudent(event)" class="space-y-4 surface-subtle p-4 sm:p-5 rounded-2xl border border-adaptive">
+                <!-- Student Input / Edit Form -->
+                <form onsubmit="handleSaveStudent(event)" class="surface-subtle border border-adaptive rounded-2xl p-4 sm:p-5 space-y-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <span id="form-mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-theme-soft text-theme text-xs font-bold">
+                      Mode: Tambah Siswa
+                    </span>
+                    <button type="button" id="btn-cancel-edit" onclick="resetStudentForm()" class="hidden text-xs font-semibold text-rose-500 hover:underline">
+                      Batal Edit
+                    </button>
+                  </div>
+
                   <input type="hidden" id="stu-id" />
 
-                  <!-- Baris 1: Identitas Siswa, Kelas & Mapel -->
-                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-                    <div class="sm:col-span-1 lg:col-span-2">
-                      <label class="block text-xs font-semibold text-adaptive-main mb-1">No</label>
-                      <input type="number" id="stu-nomor" required min="1" placeholder="1" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div class="sm:col-span-2">
+                      <label class="block text-xs font-semibold text-adaptive-main mb-1">No. Absen</label>
+                      <input type="number" id="stu-nomor" min="1" required placeholder="1" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
                     </div>
-                    <div class="sm:col-span-1 lg:col-span-4">
+                    <div class="sm:col-span-4">
                       <label class="block text-xs font-semibold text-adaptive-main mb-1">Nama Lengkap Siswa</label>
                       <input type="text" id="stu-nama" required placeholder="Contoh: Ahmad Fauzan" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
                     </div>
-                    <div class="sm:col-span-1 lg:col-span-2">
+                    <div class="sm:col-span-3">
                       <label class="block text-xs font-semibold text-adaptive-main mb-1">Kelas</label>
-                      <select id="stu-kelas" required onchange="syncMapelDropdownByClass()" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme"></select>
+                      <select id="stu-kelas" onchange="syncMapelDropdownByClass()" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme"></select>
                     </div>
-                    <div class="sm:col-span-1 lg:col-span-4">
+                    <div class="sm:col-span-3">
                       <label class="block text-xs font-semibold text-adaptive-main mb-1">Mata Pelajaran</label>
-                      <select id="stu-mapel" required class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme"></select>
+                      <select id="stu-mapel" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme"></select>
                     </div>
                   </div>
 
-                  <!-- Baris 2: Komponen Nilai & Keterangan Penugasan -->
-                  <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-12 gap-3">
-                    <div class="lg:col-span-2">
-                      <label class="block text-xs font-semibold text-adaptive-main mb-1">Nilai Ujian</label>
-                      <input type="number" id="stu-ujian" required min="0" max="100" step="0.1" oninput="updateLiveAveragePreview()" placeholder="0-100" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div>
+                      <label class="block text-xs font-semibold text-adaptive-main mb-1">Nilai Ujian (0-100)</label>
+                      <input type="number" id="stu-ujian" min="0" max="100" step="0.1" required oninput="updateLiveAveragePreview()" placeholder="85" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
                     </div>
-                    <div class="lg:col-span-2">
-                      <label class="block text-xs font-semibold text-adaptive-main mb-1">Nilai Kehadiran</label>
-                      <input type="number" id="stu-kehadiran" required min="0" max="100" step="0.1" oninput="updateLiveAveragePreview()" placeholder="0-100" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
+                    <div>
+                      <label class="block text-xs font-semibold text-adaptive-main mb-1">Kehadiran (0-100)</label>
+                      <input type="number" id="stu-kehadiran" min="0" max="100" step="0.1" required oninput="updateLiveAveragePreview()" placeholder="100" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
                     </div>
-                    <div class="lg:col-span-2">
-                      <label class="block text-xs font-semibold text-adaptive-main mb-1">Nilai Tugas</label>
-                      <input type="number" id="stu-tugas" required min="0" max="100" step="0.1" oninput="updateLiveAveragePreview()" placeholder="0-100" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
+                    <div>
+                      <label class="block text-xs font-semibold text-adaptive-main mb-1">Nilai Tugas (0-100)</label>
+                      <input type="number" id="stu-tugas" min="0" max="100" step="0.1" required oninput="updateLiveAveragePreview()" placeholder="88" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
                     </div>
-                    <div class="sm:col-span-3 lg:col-span-6">
-                      <label class="block text-xs font-semibold text-adaptive-main mb-1">Keterangan / Penugasan Tambahan</label>
-                      <input type="text" id="stu-penugasan" placeholder="Contoh: Remedial Bab 2 / Sudah tuntas sangat baik" class="w-full px-3.5 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
+                    <div class="rounded-xl bg-theme-soft border border-theme px-3 py-2 flex flex-col justify-center">
+                      <span class="text-[10px] font-bold uppercase tracking-wider text-theme">Estimasi Akhir</span>
+                      <span id="stu-preview-akhir" class="text-lg font-extrabold text-theme">0.0</span>
                     </div>
                   </div>
 
-                  <!-- Baris 3: Ringkasan Estimasi & Tombol Aksi -->
-                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-adaptive">
-                    <div class="flex flex-wrap items-center gap-3 text-xs text-adaptive-muted">
-                      <span>Estimasi Nilai Akhir (Sesuai Komponen Aktif): <strong id="stu-preview-akhir" class="text-sm text-theme font-extrabold ml-1">0.0</strong></span>
-                      <span id="form-mode-badge" class="px-2.5 py-0.5 rounded-full bg-theme-soft text-theme font-semibold">Mode: Tambah Siswa</span>
+                  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                    <div class="flex-1">
+                      <label class="block text-xs font-semibold text-adaptive-main mb-1">Keterangan Penugasan / Catatan Guru (Opsional)</label>
+                      <input type="text" id="stu-penugasan" placeholder="Contoh: Tuntas dengan baik / Kerjakan tugas perbaikan hal. 15" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
                     </div>
-                    <div class="flex items-center gap-2">
-                      <button type="button" id="btn-cancel-edit" onclick="resetStudentForm()" class="hidden px-4 py-2 rounded-xl border border-adaptive input-adaptive text-xs font-semibold hover:opacity-80 transition">
-                        Batal Edit
-                      </button>
-                      <button type="submit" id="btn-submit-student" class="px-5 py-2 rounded-xl bg-theme text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>Simpan Data Nilai</span>
-                      </button>
-                    </div>
+                    <button type="submit" id="btn-submit-student" class="px-5 py-2.5 rounded-xl bg-theme text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+                      <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                      <span>Simpan Data Nilai</span>
+                    </button>
                   </div>
                 </form>
 
-                <!-- Filter & Bulk Delete Controls in Admin -->
-                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 surface-subtle p-3.5 rounded-xl border border-adaptive">
+                <!-- Admin Filter & Bulk Delete Toolbar -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
                   <div class="flex flex-wrap items-center gap-2">
-                    <span class="text-xs font-bold text-adaptive-muted uppercase tracking-wider mr-1">Filter Data:</span>
-                    <select id="filter-admin-kelas" onchange="renderAdminTable()" class="px-3 py-1.5 input-adaptive rounded-lg text-xs font-semibold ring-theme">
+                    <select id="filter-admin-kelas" onchange="renderAdminTable()" class="px-3 py-2 input-adaptive rounded-xl text-xs font-semibold ring-theme">
                       <option value="ALL">Semua Kelas</option>
                     </select>
-                    <select id="filter-admin-mapel" onchange="renderAdminTable()" class="px-3 py-1.5 input-adaptive rounded-lg text-xs font-semibold ring-theme">
+                    <select id="filter-admin-mapel" onchange="renderAdminTable()" class="px-3 py-2 input-adaptive rounded-xl text-xs font-semibold ring-theme">
                       <option value="ALL">Semua Mapel</option>
                     </select>
                   </div>
-                  <button type="button" onclick="promptBulkDelete()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-500 text-xs font-bold transition flex items-center justify-center gap-1.5 self-start md:self-auto">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+
+                  <button type="button" onclick="promptBulkDelete()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-500 text-xs font-bold transition flex items-center justify-center gap-1.5 self-start sm:self-auto">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     <span id="btn-bulk-delete-label">Hapus Nilai Terfilter (0)</span>
                   </button>
                 </div>
 
-                <!-- Admin Table List (Full-Screen Precision Fit) -->
-                <div class="w-full border border-adaptive rounded-xl overflow-hidden">
-                  <table class="w-full text-left border-collapse table-fixed sm:table-auto">
+                <!-- Admin Scores Table -->
+                <div class="w-full overflow-x-auto rounded-xl border border-adaptive">
+                  <table class="w-full text-left border-collapse">
                     <thead>
-                      <tr class="surface-subtle border-b border-adaptive text-[10px] sm:text-xs font-bold uppercase text-adaptive-muted">
-                        <th class="py-3 px-2 sm:px-3 w-10 text-center">No</th>
-                        <th class="py-3 px-2 sm:px-3 w-[25%] sm:w-auto">Siswa & Kelas</th>
-                        <th class="hidden md:table-cell py-3 px-3">Mapel</th>
-                        <th class="py-3 px-1 sm:px-2 text-center w-[11%] sm:w-auto">Ujian</th>
-                        <th class="py-3 px-1 sm:px-2 text-center w-[11%] sm:w-auto">Hadir</th>
-                        <th class="py-3 px-1 sm:px-2 text-center w-[11%] sm:w-auto">Tugas</th>
-                        <th class="py-3 px-1.5 sm:px-3 text-center w-[13%] sm:w-auto">Akhir</th>
+                      <tr class="surface-subtle border-b border-adaptive text-[10px] sm:text-xs font-bold uppercase tracking-wider text-adaptive-muted">
+                        <th class="py-3 px-2 sm:px-3 text-center w-11">No</th>
+                        <th class="py-3 px-2 sm:px-3">Nama & Kelas</th>
+                        <th class="hidden md:table-cell py-3 px-3">Mata Pelajaran</th>
+                        <th class="py-3 px-1.5 sm:px-2 text-center">Ujian</th>
+                        <th class="py-3 px-1.5 sm:px-2 text-center">Hadir</th>
+                        <th class="py-3 px-1.5 sm:px-2 text-center">Tugas</th>
+                        <th class="py-3 px-2 sm:px-3 text-center">Akhir</th>
                         <th class="hidden lg:table-cell py-3 px-3">Keterangan & Penugasan</th>
-                        <th class="py-3 px-2 sm:px-3 text-right w-[18%] sm:w-auto">Aksi</th>
+                        <th class="py-3 px-2 sm:px-3 text-right">Aksi</th>
                       </tr>
                     </thead>
                     <tbody id="admin-table-body" class="divide-y divide-slate-200/40 dark:divide-slate-700/40 text-xs sm:text-sm">
-                      <!-- Rows rendered by JS -->
+                      <!-- Rendered by JS -->
                     </tbody>
                   </table>
                 </div>
-                <div id="admin-empty-state" class="hidden text-center py-8 text-sm text-adaptive-muted">
-                  Tidak ada data nilai siswa untuk filter yang dipilih.
+
+                <div id="admin-empty-state" class="hidden py-10 text-center">
+                  <p class="text-sm font-semibold text-adaptive-main">Tidak ada data nilai pada filter ini</p>
+                  <p class="text-xs text-adaptive-muted mt-1">Tambahkan nilai baru di form atas atau ubah filter kelas/mapel.</p>
                 </div>
               </div>
             </div>
 
-            <!-- ==================== ADMIN SUB-TAB 2: KELAS, MAPEL & KKTP TERPISAH ==================== -->
+            <!-- ==================== ADMIN SUB-TAB 2: KELAS, MAPEL & KKTP ==================== -->
             <div id="admin-section-kelas_kktp" class="hidden space-y-5">
               <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-adaptive pb-4">
                   <div>
-                    <h3 class="font-bold text-adaptive-main text-lg flex items-center gap-2">
+                    <h3 class="font-bold text-adaptive-main text-base sm:text-lg flex items-center gap-2">
                       <i data-lucide="layers" class="w-5 h-5 text-theme"></i>
                       <span>Manajemen Kelas, Mata Pelajaran & KKTP per Kelas</span>
                     </h3>
-                    <p class="text-xs text-adaptive-muted mt-1">Tambah banyak kelas sekaligus dalam satu kali input, lalu atur mapel dan KKTP masing-masing kelas.</p>
+                    <p class="text-xs text-adaptive-muted mt-1">Setiap kelas dapat memiliki daftar mata pelajaran dan batas nilai KKTP masing-masing.</p>
                   </div>
-                  <button type="button" onclick="saveClassCurriculumConfig()" class="px-5 py-2.5 rounded-xl bg-theme text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-2 self-start sm:self-center">
-                    <i data-lucide="save" class="w-4 h-4"></i>
-                    <span>Simpan Struktur Kelas & KKTP</span>
-                  </button>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="promptClearAllClasses()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-500 text-xs font-bold transition flex items-center gap-1.5">
+                      <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                      <span>Hapus Semua Kelas</span>
+                    </button>
+                    <button type="button" onclick="saveClassCurriculumConfig()" class="px-4 py-2 rounded-xl bg-theme text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                      <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                      <span>Simpan Struktur Kelas & KKTP</span>
+                    </button>
+                  </div>
                 </div>
 
-                <!-- Satu Form Terpadu: Tambah Banyak Kelas Sekaligus beserta KKTP & Mapel -->
-                <form onsubmit="handleAddClassCurriculum(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end surface-subtle p-4 rounded-2xl border border-adaptive">
+                <!-- Single Unified Form to Add Multiple Classes at Once -->
+                <form onsubmit="handleAddClassCurriculum(event)" class="surface-subtle border border-adaptive rounded-2xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                   <div class="md:col-span-4">
-                    <label class="block text-xs font-semibold text-adaptive-main mb-1">Nama Kelas (Bisa Banyak, Pisahkan Koma)</label>
+                    <label class="block text-xs font-bold text-adaptive-main mb-1">Nama Kelas (Bisa Banyak, Pisahkan Koma)</label>
                     <input type="text" id="new-class-name" required placeholder="Contoh: VII-A, VII-B, VII-C" class="w-full px-3.5 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
                   </div>
                   <div class="md:col-span-2">
-                    <label class="block text-xs font-semibold text-adaptive-main mb-1">KKTP (0-100)</label>
-                    <input type="number" id="new-class-kktp" required min="0" max="100" step="0.5" value="75" class="w-full px-3.5 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
+                    <label class="block text-xs font-bold text-adaptive-main mb-1">KKTP Kelas (0–100)</label>
+                    <input type="number" id="new-class-kktp" min="0" max="100" step="0.5" value="75" required class="w-full px-3.5 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
                   </div>
                   <div class="md:col-span-4">
-                    <label class="block text-xs font-semibold text-adaptive-main mb-1">Mata Pelajaran (Pisahkan Koma)</label>
-                    <input type="text" id="new-class-mapel" required placeholder="Matematika, IPA, Bahasa Inggris" class="w-full px-3.5 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
+                    <label class="block text-xs font-bold text-adaptive-main mb-1">Mata Pelajaran (Pisahkan Koma)</label>
+                    <input type="text" id="new-class-mapel" required placeholder="Matematika, IPA, Bahasa Indonesia" class="w-full px-3.5 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
                   </div>
                   <div class="md:col-span-2">
-                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-theme text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-theme text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-1.5">
                       <i data-lucide="plus" class="w-4 h-4"></i>
                       <span>Tambah Kelas</span>
                     </button>
                   </div>
                 </form>
 
-                <!-- Daftar Kartu Per Kelas (Mapel & KKTP Masing-Masing) -->
+                <!-- Registered Classes Cards Grid -->
                 <div id="class-curriculum-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <!-- Rendered dynamically by JS -->
+                  <!-- Rendered by JS -->
                 </div>
               </div>
             </div>
@@ -1219,108 +1228,96 @@
       </div>
     </main>
 
-    <!-- Modal Edit Kelas, Mapel & KKTP -->
-    <div id="edit-class-modal" class="hidden fixed inset-0 z-[100003] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div class="glass-panel rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 popup-animate-in">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <div class="w-10 h-10 rounded-xl bg-theme-soft text-theme flex items-center justify-center">
-              <i data-lucide="edit-3" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <h3 class="text-base sm:text-lg font-bold text-adaptive-main">Edit Kelas, Mapel & KKTP</h3>
-              <p class="text-xs text-adaptive-muted">Ubah nama kelas, nilai KKTP, atau daftar mata pelajaran.</p>
-            </div>
-          </div>
-          <button type="button" onclick="closeEditClassModal()" class="p-1.5 rounded-lg text-adaptive-muted hover:text-adaptive-main">
-            <i data-lucide="x" class="w-4 h-4"></i>
+    <!-- ==================== MODALS ==================== -->
+    <!-- 1. Edit Class Curriculum Modal -->
+    <div id="edit-class-modal" class="hidden fixed inset-0 z-[100010] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="glass-panel border-adaptive rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-adaptive pb-3">
+          <h3 class="font-extrabold text-adaptive-main text-base">Edit Kelas, Mapel & KKTP</h3>
+          <button type="button" onclick="closeEditClassModal()" class="text-adaptive-muted hover:text-adaptive-main">
+            <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
-
         <form onsubmit="handleUpdateClassCurriculum(event)" class="space-y-3.5">
           <input type="hidden" id="edit-class-original-name" />
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-adaptive-main mb-1">Nama Kelas</label>
-              <input type="text" id="edit-class-name-input" required class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm font-bold ring-theme" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-adaptive-main mb-1">KKTP (0-100)</label>
-              <input type="number" id="edit-class-kktp-input" required min="0" max="100" step="0.5" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm font-bold ring-theme" />
-            </div>
+          <div>
+            <label class="block text-xs font-bold text-adaptive-main mb-1">Nama Kelas</label>
+            <input type="text" id="edit-class-name-input" required class="w-full px-3.5 py-2 input-adaptive rounded-xl text-sm ring-theme" />
           </div>
           <div>
-            <label class="block text-xs font-semibold text-adaptive-main mb-1">Daftar Mata Pelajaran (Pisahkan Koma)</label>
-            <textarea id="edit-class-mapel-input" rows="3" required placeholder="Matematika, IPA, Bahasa Inggris" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme"></textarea>
+            <label class="block text-xs font-bold text-adaptive-main mb-1">Nilai KKTP (0–100)</label>
+            <input type="number" id="edit-class-kktp-input" min="0" max="100" step="0.5" required class="w-full px-3.5 py-2 input-adaptive rounded-xl text-sm ring-theme" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-adaptive-main mb-1">Daftar Mata Pelajaran (Pisahkan Koma)</label>
+            <textarea id="edit-class-mapel-input" rows="3" required class="w-full px-3.5 py-2 input-adaptive rounded-xl text-sm ring-theme"></textarea>
           </div>
           <div class="flex items-center justify-end gap-2 pt-2">
-            <button type="button" onclick="closeEditClassModal()" class="px-4 py-2 rounded-xl border border-adaptive input-adaptive text-xs sm:text-sm font-semibold hover:opacity-80">Batal</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-theme text-white text-xs sm:text-sm font-semibold shadow-sm hover:opacity-95 flex items-center gap-1.5">
-              <i data-lucide="check" class="w-4 h-4"></i>
-              <span>Simpan Perubahan</span>
-            </button>
+            <button type="button" onclick="closeEditClassModal()" class="px-4 py-2 rounded-xl surface-subtle border border-adaptive text-adaptive-main text-xs font-bold">Batal</button>
+            <button type="submit" class="px-5 py-2 rounded-xl bg-theme text-white text-xs font-bold shadow-sm">Simpan Perubahan</button>
           </div>
         </form>
       </div>
     </div>
 
-    <!-- Custom Delete Confirmation Modal (Single & Bulk Delete) -->
-    <div id="delete-modal" class="hidden fixed inset-0 z-[100001] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div class="glass-panel rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 popup-animate-in">
-        <div class="w-12 h-12 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center">
-          <i data-lucide="trash-2" class="w-6 h-6"></i>
+    <!-- 2. Delete Confirmation Modal -->
+    <div id="delete-modal" class="hidden fixed inset-0 z-[100010] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="glass-panel border-adaptive rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-rose-500/15 text-rose-500 border border-rose-500/30 flex items-center justify-center mx-auto">
+          <i data-lucide="alert-triangle" class="w-7 h-7"></i>
         </div>
-        <div>
-          <h3 id="delete-modal-title" class="text-lg font-bold text-adaptive-main">Hapus Data Nilai?</h3>
-          <p id="delete-modal-text" class="text-sm text-adaptive-muted mt-1">Data nilai siswa ini akan dihapus secara permanen.</p>
+        <div class="space-y-1">
+          <h3 id="delete-modal-title" class="text-lg font-extrabold text-adaptive-main">Konfirmasi Hapus</h3>
+          <p id="delete-modal-text" class="text-xs sm:text-sm text-adaptive-muted leading-relaxed">Apakah Anda yakin ingin menghapus data ini?</p>
         </div>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-adaptive input-adaptive text-sm font-semibold hover:opacity-80">Batal</button>
-          <button id="btn-confirm-delete" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Ya, Hapus</button>
+        <div class="flex items-center gap-2.5 pt-1">
+          <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 px-4 rounded-xl surface-subtle border border-adaptive text-adaptive-main text-xs font-bold">Batal</button>
+          <button type="button" id="btn-confirm-delete" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">Ya, Hapus</button>
         </div>
       </div>
     </div>
 
-    <!-- Custom Admin Logout Confirmation Modal -->
-    <div id="logout-modal" class="hidden fixed inset-0 z-[100002] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div class="glass-panel rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 popup-animate-in">
-        <div class="w-12 h-12 rounded-xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
-          <i data-lucide="log-out" class="w-6 h-6"></i>
+    <!-- 3. Admin Logout Confirmation Modal -->
+    <div id="logout-modal" class="hidden fixed inset-0 z-[100010] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="glass-panel border-adaptive rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-amber-500/15 text-amber-500 border border-amber-500/30 flex items-center justify-center mx-auto">
+          <i data-lucide="log-out" class="w-7 h-7"></i>
         </div>
-        <div>
-          <h3 class="text-lg font-bold text-adaptive-main">Keluar dari Panel Admin?</h3>
-          <p class="text-sm text-adaptive-muted mt-1">Apakah Anda yakin ingin keluar dari sesi Administrator saat ini?</p>
+        <div class="space-y-1">
+          <h3 class="text-lg font-extrabold text-adaptive-main">Keluar dari Panel Admin?</h3>
+          <p class="text-xs sm:text-sm text-adaptive-muted leading-relaxed">Anda akan keluar dari sesi administrator dan kembali ke tampilan publik.</p>
         </div>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button onclick="closeLogoutModal()" class="px-4 py-2 rounded-xl border border-adaptive input-adaptive text-sm font-semibold hover:opacity-80">Batal</button>
-          <button onclick="confirmAdminLogout()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-semibold hover:bg-rose-700">Ya, Keluar</button>
+        <div class="flex items-center gap-2.5 pt-1">
+          <button type="button" onclick="closeLogoutModal()" class="flex-1 py-2.5 px-4 rounded-xl surface-subtle border border-adaptive text-adaptive-main text-xs font-bold">Batal</button>
+          <button type="button" onclick="confirmAdminLogout()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">Ya, Keluar</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MAIN MODULE SCRIPT ==================== -->
+  <!-- ==================== PWA SERVICE WORKER & MAIN APPLICATION SCRIPT ==================== -->
+  <script>
+    // Registrasi Service Worker dinamis menggunakan Blob untuk dukungan PWA 1 file
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        self.addEventListener('install', (e) => self.skipWaiting());
+        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+        self.addEventListener('fetch', (e) => {});
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+  </script>
+
   <script type="module">
-    // KONFIGURASI APLIKASI
-    const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
-
-    // PASTE FIREBASE CONFIG ANDA DI SINI
-const firebaseConfig = {
-  apiKey: "AIzaSyC83KUTY8c-34UEDABD3xRnGwJFeruhwPw",
-  authDomain: "asas26.firebaseapp.com",
-  projectId: "asas26",
-  storageBucket: "asas26.firebasestorage.app",
-  messagingSenderId: "520606316252",
-  appId: "1:520606316252:web:696c9739b713d78335e619"
-    };
-
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
     import {
       getAuth,
       signInWithEmailAndPassword,
       signOut,
       onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
     import {
       getFirestore,
       collection,
@@ -1334,141 +1331,726 @@ const firebaseConfig = {
       orderBy,
       serverTimestamp,
       writeBatch
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-    // ==================== PWA SERVICE WORKER (BLOB) ====================
-    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      const swCode = `
-        const CACHE_NAME = 'eduscore-pwa-v3';
-        self.addEventListener('install', (e) => self.skipWaiting());
-        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-        self.addEventListener('fetch', (e) => {
-          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-        });
-      `;
-      const swBlob = new Blob([swCode], { type: 'application/javascript' });
-      const swUrl = URL.createObjectURL(swBlob);
-      navigator.serviceWorker.register(swUrl).catch(() => {});
-    }
+    // KONFIGURASI APLIKASI
+    const IS_PREVIEW = true; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
+
+    // PASTE FIREBASE CONFIG ANDA DI SINI
+const firebaseConfig = {
+  apiKey: "AIzaSyC83KUTY8c-34UEDABD3xRnGwJFeruhwPw",
+  authDomain: "asas26.firebaseapp.com",
+  projectId: "asas26",
+  storageBucket: "asas26.firebasestorage.app",
+  messagingSenderId: "520606316252",
+  appId: "1:520606316252:web:696c9739b713d78335e619"
+    };
 
     // ==================== APPLICATION STATE ====================
     let app = null;
     let auth = null;
     let db = null;
 
-    let currentTab = 'dashboard';
-    let currentAdminSubTab = 'nilai';
     let isAdminAuthenticated = false;
     let currentAdminEmail = '';
-    let pendingDeleteMode = null; // 'single' | 'bulk'
+    let currentTab = 'dashboard';
+    let currentAdminSubTab = 'nilai';
+
+    let pendingDeleteMode = null;
     let pendingDeleteId = null;
     let pendingBulkIds = [];
 
-    // Default Configuration State (Mendukung KKTP & Mapel berbeda per kelas)
+    let studentsList = [];
+
     let dashboardConfig = {
       appName: 'EduScore',
       appTagline: 'Portal Hasil Ujian',
       isPublished: true,
-      pesanProses: 'Mohon maaf, hasil ujian anak-anak saat ini sedang dalam proses rekapitulasi dan verifikasi nilai oleh guru. Silakan cek kembali secara berkala.',
+      pesanProses: 'Mohon maaf, hasil ujian anak-anak saat ini sedang dalam proses pemeriksaan dan verifikasi nilai oleh guru. Silakan cek kembali secara berkala.',
       judulUtama: 'Hasil Evaluasi Belajar Siswa',
       subJudul: 'Tahun Ajaran 2026/2027 • Semester Ganjil',
-      kelasList: ['VII-A', 'VII-B'],
-      mapelList: ['Matematika', 'IPA', 'Bahasa Indonesia', 'IPS'],
-      kelasConfig: {
-        'VII-A': { kktp: 75, mapel: ['Matematika', 'IPA'] },
-        'VII-B': { kktp: 78, mapel: ['Bahasa Indonesia', 'IPS'] }
-      },
-      kktp: 75,
+      temaWarna: 'sky',
+      colorMode: 'light',
+      showStats: true,
       showUjian: true,
       showKehadiran: true,
       showTugas: true,
-      temaWarna: 'sky',
-      colorMode: 'light',
-      showStats: true
+      kktp: 75,
+      kelasList: ['VII-A', 'VII-B'],
+      mapelList: ['Matematika', 'Bahasa Indonesia', 'IPA'],
+      kelasConfig: {
+        'VII-A': { kktp: 75, mapel: ['Matematika', 'IPA'] },
+        'VII-B': { kktp: 78, mapel: ['Bahasa Indonesia', 'Matematika'] }
+      }
     };
 
-    // Student Scores List & Curriculum Helper Functions
-    let studentsList = [];
+    // ==================== CORE HELPER FUNCTIONS ====================
+    function normalizeClassCurriculum(cfgObj, allowEmpty = false) {
+      const rawKelasConfig =
+        cfgObj && cfgObj.kelasConfig && typeof cfgObj.kelasConfig === 'object'
+          ? cfgObj.kelasConfig
+          : {};
 
-    function normalizeClassCurriculum(cfg) {
-      const rawKelasConfig = (cfg && typeof cfg.kelasConfig === 'object' && cfg.kelasConfig !== null)
-        ? cfg.kelasConfig
-        : {};
-      const cleanedKelasConfig = {};
-      const allMapelSet = new Set(Array.isArray(cfg && cfg.mapelList) ? cfg.mapelList : []);
+      const cleanKelasConfig = {};
+      const kelasSet = new Set();
+      const mapelSet = new Set();
 
-      Object.entries(rawKelasConfig).forEach(([kName, kData]) => {
+      Object.entries(rawKelasConfig).forEach(([kName, entry]) => {
         const cleanName = String(kName || '').trim();
         if (!cleanName) return;
-        const mapelArr = Array.isArray(kData && kData.mapel)
-          ? kData.mapel.map((m) => String(m || '').trim()).filter(Boolean)
-          : ['Matematika'];
-        const safeMapels = mapelArr.length > 0 ? Array.from(new Set(mapelArr)) : ['Matematika'];
-        safeMapels.forEach((m) => allMapelSet.add(m));
+        const safeKktp =
+          entry && entry.kktp !== undefined && !isNaN(Number(entry.kktp))
+            ? Math.min(100, Math.max(0, Number(entry.kktp)))
+            : 75;
+        const rawMapels = entry && Array.isArray(entry.mapel) ? entry.mapel : ['Matematika'];
+        const cleanMapels = Array.from(
+          new Set(rawMapels.map((m) => String(m || '').trim()).filter(Boolean))
+        );
+        const finalMapels = cleanMapels.length > 0 ? cleanMapels : ['Matematika'];
 
-        const parsedKktp = kData && kData.kktp !== undefined ? Number(kData.kktp) : 75;
-        cleanedKelasConfig[cleanName] = {
-          kktp: isNaN(parsedKktp) ? 75 : Math.min(100, Math.max(0, parsedKktp)),
-          mapel: safeMapels
+        cleanKelasConfig[cleanName] = {
+          kktp: safeKktp,
+          mapel: finalMapels
         };
+        kelasSet.add(cleanName);
+        finalMapels.forEach((m) => mapelSet.add(m));
       });
 
-      if (Object.keys(cleanedKelasConfig).length === 0) {
-        const fallbackKelas = Array.isArray(cfg && cfg.kelasList) && cfg.kelasList.length > 0
-          ? cfg.kelasList
+      if (kelasSet.size === 0 && !allowEmpty) {
+        const fallbackKelas = Array.isArray(cfgObj?.kelasList) && cfgObj.kelasList.length > 0
+          ? cfgObj.kelasList
           : ['VII-A'];
-        const fallbackMapel = Array.isArray(cfg && cfg.mapelList) && cfg.mapelList.length > 0
-          ? cfg.mapelList
+        const fallbackMapel = Array.isArray(cfgObj?.mapelList) && cfgObj.mapelList.length > 0
+          ? cfgObj.mapelList
           : ['Matematika'];
+        const fallbackKktp = Number(cfgObj?.kktp || 75);
+
         fallbackKelas.forEach((k) => {
-          cleanedKelasConfig[k] = { kktp: 75, mapel: [...fallbackMapel] };
-          fallbackMapel.forEach((m) => allMapelSet.add(m));
+          const cleanK = String(k).trim();
+          if (cleanK) {
+            cleanKelasConfig[cleanK] = { kktp: fallbackKktp, mapel: [...fallbackMapel] };
+            kelasSet.add(cleanK);
+            fallbackMapel.forEach((m) => mapelSet.add(m));
+          }
         });
       }
 
-      const kelasList = Object.keys(cleanedKelasConfig);
-      const mapelList = Array.from(allMapelSet);
-      const firstKelas = kelasList[0];
-      const defaultKktp = firstKelas ? cleanedKelasConfig[firstKelas].kktp : 75;
-
       return {
-        kelasList,
-        mapelList,
-        kelasConfig: cleanedKelasConfig,
-        kktp: defaultKktp
+        kelasList: Array.from(kelasSet),
+        mapelList: Array.from(mapelSet),
+        kelasConfig: cleanKelasConfig,
+        kktp: Number(cfgObj?.kktp || 75)
       };
     }
 
     function getKktpForStudentOrFilter(kelasName) {
-      if (!kelasName || kelasName === 'ALL') {
-        const keys = Object.keys(dashboardConfig.kelasConfig || {});
-        if (keys.length > 0 && dashboardConfig.kelasConfig[keys[0]]) {
-          return Number(dashboardConfig.kelasConfig[keys[0]].kktp) || 75;
-        }
-        return Number(dashboardConfig.kktp) || 75;
+      if (
+        kelasName &&
+        kelasName !== 'ALL' &&
+        dashboardConfig.kelasConfig &&
+        dashboardConfig.kelasConfig[kelasName] &&
+        dashboardConfig.kelasConfig[kelasName].kktp !== undefined
+      ) {
+        return Number(dashboardConfig.kelasConfig[kelasName].kktp);
       }
-      const entry = dashboardConfig.kelasConfig && dashboardConfig.kelasConfig[kelasName];
-      if (entry && entry.kktp !== undefined && !isNaN(Number(entry.kktp))) {
-        return Number(entry.kktp);
+      const entries = Object.values(dashboardConfig.kelasConfig || {});
+      if (entries.length > 0 && entries[0].kktp !== undefined) {
+        return Number(entries[0].kktp);
       }
-      return Number(dashboardConfig.kktp) || 75;
+      return Number(dashboardConfig.kktp || 75);
     }
 
     function getEffectiveFinalScore(student) {
       const components = [];
-      if (dashboardConfig.showUjian) {
+      if (dashboardConfig.showUjian !== false) {
         components.push(Number(student.nilaiUjian) || 0);
       }
-      if (dashboardConfig.showKehadiran) {
+      if (dashboardConfig.showKehadiran !== false) {
         components.push(Number(student.nilaiKehadiran) || 0);
       }
-      if (dashboardConfig.showTugas) {
+      if (dashboardConfig.showTugas !== false) {
         components.push(Number(student.nilaiTugas) || 0);
       }
-      if (components.length === 0) return 0;
-      const sum = components.reduce((acc, val) => acc + val, 0);
-      return sum / components.length;
+
+      if (components.length === 0) {
+        const u = Number(student.nilaiUjian) || 0;
+        const k = Number(student.nilaiKehadiran) || 0;
+        const t = Number(student.nilaiTugas) || 0;
+        return (u + k + t) / 3;
+      }
+
+      const total = components.reduce((sum, val) => sum + val, 0);
+      return total / components.length;
     }
+
+    // ==================== ADMIN AUTHENTICATION ====================
+    function updateAdminAuthUI() {
+      const loginBox = document.getElementById('admin-login-box');
+      const workspace = document.getElementById('admin-workspace');
+      const sidebarStatus = document.getElementById('sidebar-admin-status');
+      const sidebarEmail = document.getElementById('sidebar-admin-email');
+
+      if (isAdminAuthenticated) {
+        if (loginBox) loginBox.classList.add('hidden');
+        if (workspace) workspace.classList.remove('hidden');
+        if (sidebarStatus) sidebarStatus.classList.remove('hidden');
+        if (sidebarEmail) sidebarEmail.textContent = currentAdminEmail || 'Admin';
+      } else {
+        if (loginBox) loginBox.classList.remove('hidden');
+        if (workspace) workspace.classList.add('hidden');
+        if (sidebarStatus) sidebarStatus.classList.add('hidden');
+      }
+    }
+
+    window.handleAdminLogin = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      if (IS_PREVIEW) {
+        if (email === 'admin@sekolah.id' && password === 'admin123') {
+          isAdminAuthenticated = true;
+          currentAdminEmail = email;
+          updateAdminAuthUI();
+          refreshFilterDropdowns();
+          syncClassAndMapelFormDropdowns();
+          renderClassCurriculumEditor();
+          renderAdminTable();
+          showCenterConfirmation('Login Berhasil', 'Selamat datang di Panel Kontrol Administrator.', 'success');
+        } else {
+          showToast('Email atau kata sandi demo tidak sesuai (admin@sekolah.id / admin123).', 'error');
+        }
+        return;
+      }
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        isAdminAuthenticated = true;
+        currentAdminEmail = cred.user.email || email;
+        updateAdminAuthUI();
+        refreshFilterDropdowns();
+        syncClassAndMapelFormDropdowns();
+        renderClassCurriculumEditor();
+        renderAdminTable();
+        showCenterConfirmation('Login Berhasil', 'Selamat datang kembali, Administrator.', 'success');
+      } catch (err) {
+        showToast('Gagal login Admin: ' + err.message, 'error');
+      }
+    };
+
+    window.promptAdminLogout = function() {
+      document.getElementById('logout-modal').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.closeLogoutModal = function() {
+      document.getElementById('logout-modal').classList.add('hidden');
+    };
+
+    window.confirmAdminLogout = async function() {
+      closeLogoutModal();
+      if (!IS_PREVIEW && auth) {
+        try {
+          await signOut(auth);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      isAdminAuthenticated = false;
+      currentAdminEmail = '';
+      updateAdminAuthUI();
+      switchTab('dashboard');
+      showCenterConfirmation('Berhasil Keluar', 'Anda telah keluar dari sesi Administrator.', 'info');
+    };
+
+    // ==================== DASHBOARD CONFIG SAVE & PREVIEW ====================
+    window.toggleStatusPreviewText = function() {
+      const isPub = document.getElementById('cfg-is-published')?.checked;
+      const badgeEl = document.getElementById('cfg-status-badge');
+      if (!badgeEl) return;
+
+      if (isPub) {
+        badgeEl.className = 'p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-600 font-medium';
+        badgeEl.textContent = 'Dashboard saat ini TERBUKA dan dapat dilihat oleh siswa/orang tua.';
+      } else {
+        badgeEl.className = 'p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-600 font-medium';
+        badgeEl.textContent = 'Dashboard DITUTUP. Pengunjung akan melihat layar keterangan persiapan nilai.';
+      }
+    };
+
+    window.saveDashboardConfig = async function() {
+      try {
+        dashboardConfig.appName = document.getElementById('cfg-app-name').value.trim() || 'EduScore';
+        dashboardConfig.appTagline = document.getElementById('cfg-app-tagline').value.trim() || 'Portal Hasil Ujian';
+        dashboardConfig.isPublished = document.getElementById('cfg-is-published').checked;
+        dashboardConfig.pesanProses = document.getElementById('cfg-pesan-proses').value.trim() || 'Nilai sedang dalam proses pengolahan.';
+        dashboardConfig.showUjian = document.getElementById('cfg-show-ujian').checked;
+        dashboardConfig.showKehadiran = document.getElementById('cfg-show-kehadiran').checked;
+        dashboardConfig.showTugas = document.getElementById('cfg-show-tugas').checked;
+        dashboardConfig.showStats = document.getElementById('cfg-show-stats').checked;
+        dashboardConfig.judulUtama = document.getElementById('cfg-judul-utama').value.trim() || 'Hasil Evaluasi Belajar Siswa';
+        dashboardConfig.subJudul = document.getElementById('cfg-sub-judul').value.trim() || 'Tahun Ajaran 2026/2027';
+        dashboardConfig.temaWarna = document.getElementById('cfg-tema-warna').value || 'sky';
+        dashboardConfig.colorMode = document.getElementById('cfg-color-mode').value || 'light';
+
+        if (!IS_PREVIEW && db) {
+          await setDoc(
+            doc(db, 'pengaturan', 'dashboard_config'),
+            {
+              appName: dashboardConfig.appName,
+              appTagline: dashboardConfig.appTagline,
+              isPublished: dashboardConfig.isPublished,
+              pesanProses: dashboardConfig.pesanProses,
+              showUjian: dashboardConfig.showUjian,
+              showKehadiran: dashboardConfig.showKehadiran,
+              showTugas: dashboardConfig.showTugas,
+              showStats: dashboardConfig.showStats,
+              judulUtama: dashboardConfig.judulUtama,
+              subJudul: dashboardConfig.subJudul,
+              temaWarna: dashboardConfig.temaWarna,
+              colorMode: dashboardConfig.colorMode,
+              updatedAt: serverTimestamp()
+            },
+            { merge: true }
+          );
+        }
+
+        applyConfigToUI();
+        renderAllTables();
+        showCenterConfirmation(
+          'Pengaturan Disimpan',
+          'Tampilan dashboard, status publikasi, dan komponen nilai berhasil diperbarui.',
+          'success'
+        );
+      } catch (err) {
+        showToast('Gagal menyimpan pengaturan: ' + err.message, 'error');
+      }
+    };
+
+    // ==================== FIREBASE REALTIME LISTENERS ====================
+    function setupFirebaseListeners() {
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          isAdminAuthenticated = true;
+          currentAdminEmail = user.email || 'Admin';
+        } else {
+          isAdminAuthenticated = false;
+          currentAdminEmail = '';
+        }
+        updateAdminAuthUI();
+      });
+
+      const configRef = doc(db, 'pengaturan', 'dashboard_config');
+      onSnapshot(
+        configRef,
+        (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            const normalized = normalizeClassCurriculum(data);
+            dashboardConfig = {
+              ...dashboardConfig,
+              ...data,
+              kelasList: normalized.kelasList,
+              mapelList: normalized.mapelList,
+              kelasConfig: normalized.kelasConfig,
+              kktp: normalized.kktp
+            };
+          }
+          applyConfigToUI();
+          refreshFilterDropdowns();
+          syncClassAndMapelFormDropdowns();
+          renderClassCurriculumEditor();
+          renderAllTables();
+          isBackendDataReady = true;
+        },
+        (err) => {
+          console.error('Error config listener:', err);
+          isBackendDataReady = true;
+        }
+      );
+
+      const qScores = query(collection(db, 'nilai_siswa'), orderBy('nomor', 'asc'));
+      onSnapshot(
+        qScores,
+        (snapshot) => {
+          studentsList = snapshot.docs.map((d) => ({
+            id: d.id,
+            ...d.data()
+          }));
+          refreshFilterDropdowns();
+          renderAllTables();
+          isBackendDataReady = true;
+        },
+        (err) => {
+          console.error('Error scores listener:', err);
+          isBackendDataReady = true;
+        }
+      );
+    }
+
+    // ==================== UI & THEME SYNCHRONIZATION ====================
+    function applyConfigToUI() {
+      document.body.setAttribute('data-theme', dashboardConfig.temaWarna || 'sky');
+      document.body.setAttribute('data-mode', dashboardConfig.colorMode || 'light');
+
+      const appName = dashboardConfig.appName || 'EduScore';
+      const appTagline = dashboardConfig.appTagline || 'Portal Hasil Ujian';
+      document.title = `${appName} - ${appTagline}`;
+
+      const brandNameEl = document.getElementById('brand-app-name');
+      const brandTaglineEl = document.getElementById('brand-app-tagline');
+      if (brandNameEl) brandNameEl.textContent = appName;
+      if (brandTaglineEl) brandTaglineEl.textContent = appTagline;
+
+      const isDark = (dashboardConfig.colorMode || 'light') === 'dark';
+      const modeText = isDark ? 'Mode Terang' : 'Mode Gelap';
+      const modeIconName = isDark ? 'sun' : 'moon';
+
+      const dashModeLbl = document.getElementById('dash-mode-label');
+      const adminModeLbl = document.getElementById('admin-mode-label');
+      const iconDesk = document.getElementById('icon-mode-desk');
+      const iconMob = document.getElementById('icon-mode-mob');
+
+      if (dashModeLbl) dashModeLbl.textContent = modeText;
+      if (adminModeLbl) adminModeLbl.textContent = modeText;
+      if (iconDesk) iconDesk.setAttribute('data-lucide', modeIconName);
+      if (iconMob) iconMob.setAttribute('data-lucide', modeIconName);
+
+      // Update Dashboard Header & Closed/Open State
+      const dashTitle = document.getElementById('dash-title');
+      const dashSub = document.getElementById('dash-subtitle');
+      const dashClosedMsg = document.getElementById('dash-closed-message');
+      const closedCard = document.getElementById('dashboard-closed-card');
+      const openContent = document.getElementById('dashboard-open-content');
+      const dashBadgeStatus = document.getElementById('dash-badge-status');
+      const statsGrid = document.getElementById('dash-stats-grid');
+
+      if (dashTitle) dashTitle.textContent = dashboardConfig.judulUtama || 'Hasil Evaluasi Belajar Siswa';
+      if (dashSub) dashSub.textContent = dashboardConfig.subJudul || 'Tahun Ajaran 2026/2027 • Semester Ganjil';
+      if (dashClosedMsg) dashClosedMsg.textContent = dashboardConfig.pesanProses || 'Nilai sedang dalam proses pengolahan.';
+
+      if (dashboardConfig.isPublished) {
+        if (closedCard) closedCard.classList.add('hidden');
+        if (openContent) openContent.classList.remove('hidden');
+        if (dashBadgeStatus) dashBadgeStatus.textContent = 'Pengumuman Resmi';
+      } else {
+        if (closedCard) closedCard.classList.remove('hidden');
+        if (openContent) openContent.classList.add('hidden');
+        if (dashBadgeStatus) dashBadgeStatus.textContent = 'Dalam Proses';
+      }
+
+      if (statsGrid) {
+        if (dashboardConfig.showStats !== false) {
+          statsGrid.classList.remove('hidden');
+        } else {
+          statsGrid.classList.add('hidden');
+        }
+      }
+
+      // Active Components Info Banner
+      const hiddenComps = [];
+      if (!dashboardConfig.showUjian) hiddenComps.push('Ujian');
+      if (!dashboardConfig.showKehadiran) hiddenComps.push('Kehadiran');
+      if (!dashboardConfig.showTugas) hiddenComps.push('Tugas');
+      const compInfoEl = document.getElementById('dash-active-components-info');
+      if (compInfoEl) {
+        compInfoEl.textContent =
+          hiddenComps.length > 0
+            ? `Komponen ${hiddenComps.join(', ')} sedang dalam proses (tidak memengaruhi Nilai Akhir).`
+            : 'Seluruh komponen aktif dihitung otomatis ke Nilai Akhir & status KKTP.';
+      }
+
+      // Sync Admin Form Inputs
+      const cfgAppName = document.getElementById('cfg-app-name');
+      if (cfgAppName) {
+        cfgAppName.value = appName;
+        document.getElementById('cfg-app-tagline').value = appTagline;
+        document.getElementById('cfg-is-published').checked = Boolean(dashboardConfig.isPublished);
+        document.getElementById('cfg-pesan-proses').value = dashboardConfig.pesanProses || '';
+        document.getElementById('cfg-show-ujian').checked = Boolean(dashboardConfig.showUjian);
+        document.getElementById('cfg-show-kehadiran').checked = Boolean(dashboardConfig.showKehadiran);
+        document.getElementById('cfg-show-tugas').checked = Boolean(dashboardConfig.showTugas);
+        document.getElementById('cfg-show-stats').checked = dashboardConfig.showStats !== false;
+        document.getElementById('cfg-judul-utama').value = dashboardConfig.judulUtama || '';
+        document.getElementById('cfg-sub-judul').value = dashboardConfig.subJudul || '';
+        document.getElementById('cfg-tema-warna').value = dashboardConfig.temaWarna || 'sky';
+        document.getElementById('cfg-color-mode').value = dashboardConfig.colorMode || 'light';
+        toggleStatusPreviewText();
+        handleComponentToggleUI();
+      }
+
+      updateDashboardHeaderBadges();
+      lucide.createIcons();
+    }
+
+    function updateDashboardHeaderBadges() {
+      const selKelas = document.getElementById('filter-dash-kelas')?.value || 'ALL';
+      const selMapel = document.getElementById('filter-dash-mapel')?.value || 'ALL';
+      const kktpVal = getKktpForStudentOrFilter(selKelas);
+
+      const kelasBadge = document.getElementById('dash-kelas-badge');
+      const mapelBadge = document.getElementById('dash-mapel-badge');
+      const kkmBadge = document.getElementById('dash-kkm-badge');
+
+      if (kelasBadge) kelasBadge.textContent = selKelas === 'ALL' ? 'Kelas: Semua Kelas' : `Kelas: ${selKelas}`;
+      if (mapelBadge) mapelBadge.textContent = selMapel === 'ALL' ? 'Mapel: Semua Mapel' : `Mapel: ${selMapel}`;
+      if (kkmBadge) kkmBadge.textContent = kktpVal;
+    }
+
+    window.toggleColorMode = function() {
+      dashboardConfig.colorMode = dashboardConfig.colorMode === 'dark' ? 'light' : 'dark';
+      applyConfigToUI();
+      showToast(
+        dashboardConfig.colorMode === 'dark' ? 'Tema Gelap (Dark Mode) diaktifkan.' : 'Tema Terang (Light Mode) diaktifkan.',
+        'info'
+      );
+    };
+
+    window.switchTab = function(tabName) {
+      currentTab = tabName;
+      const viewDash = document.getElementById('view-dashboard');
+      const viewAdmin = document.getElementById('view-admin');
+
+      const navDeskDash = document.getElementById('nav-desk-dashboard');
+      const navDeskAdmin = document.getElementById('nav-desk-admin');
+      const navMobDash = document.getElementById('nav-mob-dashboard');
+      const navMobAdmin = document.getElementById('nav-mob-admin');
+
+      if (tabName === 'admin') {
+        viewDash.classList.add('hidden');
+        viewAdmin.classList.remove('hidden');
+
+        navDeskAdmin.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-theme-soft text-theme';
+        navDeskDash.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-adaptive-muted hover:opacity-80 transition-all';
+
+        navMobAdmin.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all bg-theme text-white shadow-sm';
+        navMobDash.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold text-adaptive-muted transition-all';
+
+        updateAdminAuthUI();
+        if (isAdminAuthenticated) {
+          refreshFilterDropdowns();
+          syncClassAndMapelFormDropdowns();
+          renderClassCurriculumEditor();
+          renderAdminTable();
+        }
+      } else {
+        viewAdmin.classList.add('hidden');
+        viewDash.classList.remove('hidden');
+
+        navDeskDash.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-theme-soft text-theme';
+        navDeskAdmin.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-adaptive-muted hover:opacity-80 transition-all';
+
+        navMobDash.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all bg-theme text-white shadow-sm';
+        navMobAdmin.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold text-adaptive-muted transition-all';
+
+        refreshFilterDropdowns();
+        renderDashboardTable();
+      }
+      lucide.createIcons();
+    };
+
+    window.handleComponentToggleUI = function() {
+      const items = [
+        { chk: 'cfg-show-ujian', lbl: 'lbl-comp-ujian' },
+        { chk: 'cfg-show-kehadiran', lbl: 'lbl-comp-kehadiran' },
+        { chk: 'cfg-show-tugas', lbl: 'lbl-comp-tugas' }
+      ];
+      items.forEach(({ chk, lbl }) => {
+        const isChecked = document.getElementById(chk)?.checked;
+        const labelEl = document.getElementById(lbl);
+        if (labelEl) {
+          if (isChecked) {
+            labelEl.textContent = 'Ditampilkan';
+            labelEl.className = 'text-[10px] font-semibold text-emerald-500';
+          } else {
+            labelEl.textContent = 'Dalam Proses';
+            labelEl.className = 'text-[10px] font-semibold text-amber-500';
+          }
+        }
+      });
+    };
+
+    function refreshFilterDropdowns(preferredKelas = null, preferredMapel = null) {
+      const kelasSet = new Set(dashboardConfig.kelasList || []);
+      const mapelSet = new Set(dashboardConfig.mapelList || []);
+
+      studentsList.forEach((s) => {
+        if (s.kelas) kelasSet.add(String(s.kelas).trim());
+        if (s.mapel) mapelSet.add(String(s.mapel).trim());
+      });
+
+      const allKelas = Array.from(kelasSet);
+      const allMapel = Array.from(mapelSet);
+
+      const filterIds = [
+        { id: 'filter-dash-kelas', list: allKelas, allLabel: 'Semua Kelas' },
+        { id: 'filter-admin-kelas', list: allKelas, allLabel: 'Semua Kelas' },
+        { id: 'filter-dash-mapel', list: allMapel, allLabel: 'Semua Mapel' },
+        { id: 'filter-admin-mapel', list: allMapel, allLabel: 'Semua Mapel' }
+      ];
+
+      filterIds.forEach(({ id, list, allLabel }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prevVal = el.value || 'ALL';
+        el.innerHTML =
+          `<option value="ALL">${allLabel}</option>` +
+          list.map((item) => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join('');
+
+        if (prevVal !== 'ALL' && list.includes(prevVal)) {
+          el.value = prevVal;
+        } else {
+          el.value = 'ALL';
+        }
+      });
+
+      updateDashboardHeaderBadges();
+    }
+
+    function syncClassAndMapelFormDropdowns(selectedKelas = null, selectedMapel = null) {
+      const kelasSelect = document.getElementById('stu-kelas');
+      const mapelSelect = document.getElementById('stu-mapel');
+      if (!kelasSelect || !mapelSelect) return;
+
+      const kelasOptions =
+        dashboardConfig.kelasList && dashboardConfig.kelasList.length > 0
+          ? dashboardConfig.kelasList
+          : ['VII-A'];
+
+      const targetKelas =
+        selectedKelas && kelasOptions.includes(selectedKelas)
+          ? selectedKelas
+          : kelasSelect.value && kelasOptions.includes(kelasSelect.value)
+          ? kelasSelect.value
+          : kelasOptions[0];
+
+      kelasSelect.innerHTML = kelasOptions
+        .map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`)
+        .join('');
+      kelasSelect.value = targetKelas;
+
+      syncMapelDropdownByClass(selectedMapel);
+    }
+
+    window.syncMapelDropdownByClass = function(preferredMapel = null) {
+      const kelasSelect = document.getElementById('stu-kelas');
+      const mapelSelect = document.getElementById('stu-mapel');
+      if (!kelasSelect || !mapelSelect) return;
+
+      const activeKelas = kelasSelect.value;
+      const kelasEntry = dashboardConfig.kelasConfig && dashboardConfig.kelasConfig[activeKelas];
+      const mapelOptions =
+        kelasEntry && Array.isArray(kelasEntry.mapel) && kelasEntry.mapel.length > 0
+          ? kelasEntry.mapel
+          : dashboardConfig.mapelList && dashboardConfig.mapelList.length > 0
+          ? dashboardConfig.mapelList
+          : ['Matematika'];
+
+      const currentVal = preferredMapel || mapelSelect.value;
+      mapelSelect.innerHTML = mapelOptions
+        .map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`)
+        .join('');
+
+      if (currentVal && mapelOptions.includes(currentVal)) {
+        mapelSelect.value = currentVal;
+      } else {
+        mapelSelect.value = mapelOptions[0];
+      }
+    };
+
+    window.handleDashboardFilterChange = function() {
+      const selKelas = document.getElementById('filter-dash-kelas')?.value || 'ALL';
+      const mapelFilterEl = document.getElementById('filter-dash-mapel');
+
+      if (mapelFilterEl) {
+        const prevMapel = mapelFilterEl.value;
+        let allowedMapels = [];
+        if (selKelas !== 'ALL' && dashboardConfig.kelasConfig && dashboardConfig.kelasConfig[selKelas]) {
+          allowedMapels = dashboardConfig.kelasConfig[selKelas].mapel || [];
+        } else {
+          const setM = new Set(dashboardConfig.mapelList || []);
+          studentsList.forEach((s) => {
+            if (s.mapel) setM.add(String(s.mapel).trim());
+          });
+          allowedMapels = Array.from(setM);
+        }
+
+        mapelFilterEl.innerHTML =
+          `<option value="ALL">Semua Mapel</option>` +
+          allowedMapels.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+
+        if (prevMapel !== 'ALL' && allowedMapels.includes(prevMapel)) {
+          mapelFilterEl.value = prevMapel;
+        } else {
+          mapelFilterEl.value = 'ALL';
+        }
+      }
+
+      updateDashboardHeaderBadges();
+      renderDashboardTable();
+    };
+
+    window.saveClassCurriculumConfig = async function() {
+      try {
+        const updatedKelasConfig = {};
+        Object.entries(dashboardConfig.kelasConfig || {}).forEach(([kelasName, cfg]) => {
+          const safeKey = encodeURIComponent(kelasName);
+          const kktpEl = document.getElementById(`edit-kktp-${safeKey}`);
+          const mapelEl = document.getElementById(`edit-mapel-${safeKey}`);
+
+          const kktpVal = kktpEl ? parseFloat(kktpEl.value) : Number(cfg.kktp || 75);
+          const mapelArr = mapelEl
+            ? mapelEl.value
+                .split(',')
+                .map((m) => m.trim())
+                .filter(Boolean)
+            : Array.isArray(cfg.mapel)
+            ? cfg.mapel
+            : ['Matematika'];
+
+          updatedKelasConfig[kelasName] = {
+            kktp: isNaN(kktpVal) ? 75 : Math.min(100, Math.max(0, kktpVal)),
+            mapel: mapelArr.length > 0 ? Array.from(new Set(mapelArr)) : ['Matematika']
+          };
+        });
+
+        const normalized = normalizeClassCurriculum(
+          { ...dashboardConfig, kelasConfig: updatedKelasConfig },
+          true
+        );
+        dashboardConfig.kelasList = normalized.kelasList;
+        dashboardConfig.mapelList = normalized.mapelList;
+        dashboardConfig.kelasConfig = normalized.kelasConfig;
+        dashboardConfig.kktp = getKktpForStudentOrFilter('ALL');
+
+        if (!IS_PREVIEW && db) {
+          await setDoc(
+            doc(db, 'pengaturan', 'dashboard_config'),
+            {
+              kelasList: dashboardConfig.kelasList,
+              mapelList: dashboardConfig.mapelList,
+              kelasConfig: dashboardConfig.kelasConfig,
+              kktp: dashboardConfig.kktp,
+              updatedAt: serverTimestamp()
+            },
+            { merge: true }
+          );
+        }
+
+        applyConfigToUI();
+        renderClassCurriculumEditor();
+        refreshFilterDropdowns();
+        syncClassAndMapelFormDropdowns();
+        renderAllTables();
+        showCenterConfirmation(
+          'Struktur Tersimpan',
+          'Seluruh perubahan daftar kelas, mata pelajaran, dan KKTP berhasil disimpan.',
+          'success'
+        );
+      } catch (err) {
+        showToast('Gagal menyimpan struktur kelas & KKTP: ' + err.message, 'error');
+      }
+    };
 
     // ==================== INITIALIZATION & SPLASH LOADER (0% - 100%) ====================
     let splashCurrentPercent = 0;
@@ -1685,8 +2267,9 @@ const firebaseConfig = {
                   <i data-lucide="pencil" class="w-3.5 h-3.5 text-theme"></i>
                   <span>Edit</span>
                 </button>
-                <button type="button" onclick="removeClassCurriculum('${safeKey}')" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 transition" title="Hapus Kelas">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <button type="button" onclick="removeClassCurriculum('${safeKey}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-semibold transition inline-flex items-center gap-1" title="Hapus Kelas">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Hapus</span>
                 </button>
               </div>
             </div>
@@ -1924,70 +2507,14 @@ const firebaseConfig = {
     };
 
     window.removeClassCurriculum = async function(encodedClassName) {
-      const className = decodeURIComponent(encodedClassName);
-      const keys = Object.keys(dashboardConfig.kelasConfig || {});
-      if (keys.length <= 1) {
-        showToast('Minimal harus ada 1 kelas aktif.', 'error');
-        return;
-      }
-      delete dashboardConfig.kelasConfig[className];
-      const normalized = normalizeClassCurriculum(dashboardConfig);
-      dashboardConfig.kelasList = normalized.kelasList;
-      dashboardConfig.mapelList = normalized.mapelList;
-      dashboardConfig.kelasConfig = normalized.kelasConfig;
-      dashboardConfig.kktp = getKktpForStudentOrFilter('ALL');
-
-      if (!IS_PREVIEW && db) {
-        try {
-          await setDoc(doc(db, 'pengaturan', 'dashboard_config'), {
-            kelasList: dashboardConfig.kelasList,
-            mapelList: dashboardConfig.mapelList,
-            kelasConfig: dashboardConfig.kelasConfig,
-            kktp: dashboardConfig.kktp,
-            updatedAt: serverTimestamp()
-          }, { merge: true });
-        } catch (err) {
-          showToast('Gagal menghapus kelas di Firebase: ' + err.message, 'error');
-        }
-      }
-
-      renderClassCurriculumEditor();
-      refreshFilterDropdowns();
-      syncClassAndMapelFormDropdowns();
-      renderAllTables();
-      showToast(`Kelas "${className}" dihapus dari daftar.`, 'info');
-    };
-
-    window.saveClassCurriculumConfig = async function() {
       try {
-        const updatedKelasConfig = {};
-        const keys = Object.keys(dashboardConfig.kelasConfig || {});
-
-        if (keys.length === 0) {
-          showToast('Tambahkan minimal satu kelas sebelum menyimpan.', 'error');
+        const className = decodeURIComponent(encodedClassName);
+        if (!dashboardConfig.kelasConfig || !dashboardConfig.kelasConfig[className]) {
+          showToast('Data kelas tidak ditemukan.', 'error');
           return;
         }
-
-        keys.forEach((kelasName) => {
-          const safeKey = encodeURIComponent(kelasName);
-          const kktpInput = document.getElementById(`edit-kktp-${safeKey}`);
-          const mapelInput = document.getElementById(`edit-mapel-${safeKey}`);
-          const kktpNum = kktpInput ? parseFloat(kktpInput.value) : dashboardConfig.kelasConfig[kelasName].kktp;
-          const mapelList = mapelInput
-            ? mapelInput.value.split(',').map((m) => m.trim()).filter(Boolean)
-            : dashboardConfig.kelasConfig[kelasName].mapel;
-
-          updatedKelasConfig[kelasName] = {
-            kktp: isNaN(kktpNum) ? 75 : kktpNum,
-            mapel: mapelList.length > 0 ? mapelList : ['Matematika']
-          };
-        });
-
-        const normalized = normalizeClassCurriculum({
-          ...dashboardConfig,
-          kelasConfig: updatedKelasConfig
-        });
-
+        delete dashboardConfig.kelasConfig[className];
+        const normalized = normalizeClassCurriculum(dashboardConfig, true);
         dashboardConfig.kelasList = normalized.kelasList;
         dashboardConfig.mapelList = normalized.mapelList;
         dashboardConfig.kelasConfig = normalized.kelasConfig;
@@ -2004,524 +2531,87 @@ const firebaseConfig = {
         }
 
         applyConfigToUI();
+        renderClassCurriculumEditor();
         refreshFilterDropdowns();
         syncClassAndMapelFormDropdowns();
-        renderClassCurriculumEditor();
         renderAllTables();
-        showCenterConfirmation('Kelas, Mapel & KKTP Tersimpan', 'Pengaturan mata pelajaran dan KKTP per kelas telah diperbarui di Admin dan Dashboard.', 'success');
+        showToast(`Kelas "${className}" berhasil dihapus.`, 'success');
       } catch (err) {
-        console.error('Error saveClassCurriculumConfig:', err);
-        showToast('Gagal menyimpan struktur kelas & KKTP: ' + err.message, 'error');
+        console.error('Gagal menghapus kelas:', err);
+        showToast('Gagal menghapus kelas: ' + err.message, 'error');
       }
     };
 
-    // ==================== FIREBASE REALTIME LISTENERS (PRODUCTION) ====================
-    function setupFirebaseListeners() {
-      let configLoaded = false;
-      let studentsLoaded = false;
-
-      const checkAllReady = () => {
-        if (configLoaded && studentsLoaded) {
-          isBackendDataReady = true;
-        }
-      };
-
-      onAuthStateChanged(auth, (user) => {
-        if (user) {
-          isAdminAuthenticated = true;
-          currentAdminEmail = user.email || 'Admin';
-        } else {
-          isAdminAuthenticated = false;
-          currentAdminEmail = '';
-        }
-        updateAdminAuthUI();
-      });
-
-      const configRef = doc(db, 'pengaturan', 'dashboard_config');
-      onSnapshot(configRef, (snap) => {
-        if (snap.exists()) {
-          const data = snap.data();
-          const norm = normalizeClassCurriculum({
-            ...dashboardConfig,
-            ...data
-          });
-          dashboardConfig = {
-            appName: data.appName || 'EduScore',
-            appTagline: data.appTagline || 'Portal Hasil Ujian',
-            isPublished: data.isPublished !== undefined ? data.isPublished : true,
-            pesanProses: data.pesanProses || dashboardConfig.pesanProses,
-            judulUtama: data.judulUtama || dashboardConfig.judulUtama,
-            subJudul: data.subJudul || dashboardConfig.subJudul,
-            kelasList: norm.kelasList,
-            mapelList: norm.mapelList,
-            kelasConfig: norm.kelasConfig,
-            kktp: data.kelasConfig ? getKktpForStudentOrFilter('ALL') : norm.kktp,
-            showUjian: data.showUjian !== undefined ? data.showUjian : true,
-            showKehadiran: data.showKehadiran !== undefined ? data.showKehadiran : true,
-            showTugas: data.showTugas !== undefined ? data.showTugas : true,
-            temaWarna: data.temaWarna || 'sky',
-            colorMode: data.colorMode || 'light',
-            showStats: data.showStats !== undefined ? data.showStats : true
-          };
-        }
-        applyConfigToUI();
-        refreshFilterDropdowns();
-        if (!document.getElementById('stu-id').value) {
-          syncClassAndMapelFormDropdowns();
-        }
-        if (currentAdminSubTab === 'kelas_kktp') {
-          renderClassCurriculumEditor();
-        }
-        renderAllTables();
-        configLoaded = true;
-        checkAllReady();
-      }, (error) => {
-        console.error('Gagal memuat konfigurasi:', error);
-        configLoaded = true;
-        checkAllReady();
-      });
-
-      const qSiswa = query(collection(db, 'nilai_siswa'), orderBy('nomor', 'asc'));
-      onSnapshot(qSiswa, (snapshot) => {
-        studentsList = snapshot.docs.map((docSnap) => ({
-          id: docSnap.id,
-          ...docSnap.data()
-        }));
-        refreshFilterDropdowns();
-        renderAllTables();
-        studentsLoaded = true;
-        checkAllReady();
-      }, (error) => {
-        console.error('Gagal memuat data siswa:', error);
-        showToast('Gagal memuat data nilai dari server.', 'error');
-        studentsLoaded = true;
-        checkAllReady();
-      });
-    }
-
-    // ==================== FILTER DROPDOWNS & FORM SELECTS SYNC ====================
-    window.syncMapelDropdownByClass = function(preferredMapel = '') {
-      const kelasSelect = document.getElementById('stu-kelas');
-      const mapelSelect = document.getElementById('stu-mapel');
-      if (!kelasSelect || !mapelSelect) return;
-
-      const selectedKelas = kelasSelect.value;
-      const classSpecificMapel =
-        selectedKelas &&
-        dashboardConfig.kelasConfig &&
-        dashboardConfig.kelasConfig[selectedKelas] &&
-        Array.isArray(dashboardConfig.kelasConfig[selectedKelas].mapel) &&
-        dashboardConfig.kelasConfig[selectedKelas].mapel.length > 0
-          ? dashboardConfig.kelasConfig[selectedKelas].mapel
-          : dashboardConfig.mapelList;
-
-      const allMapelSet = new Set(classSpecificMapel || []);
-      if (preferredMapel) allMapelSet.add(preferredMapel);
-      if (allMapelSet.size === 0) allMapelSet.add('Matematika');
-
-      const mapelArr = Array.from(allMapelSet);
-      const currentVal = preferredMapel || mapelSelect.value;
-      mapelSelect.innerHTML = mapelArr.map(
-        (m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`
-      ).join('');
-
-      if (currentVal && mapelArr.includes(currentVal)) {
-        mapelSelect.value = currentVal;
-      } else {
-        mapelSelect.value = mapelArr[0];
-      }
-    };
-
-    function syncClassAndMapelFormDropdowns(preferredKelas = '', preferredMapel = '') {
-      const kelasSelect = document.getElementById('stu-kelas');
-      if (!kelasSelect) return;
-
-      const kelasSet = new Set(dashboardConfig.kelasList || []);
-      if (preferredKelas) kelasSet.add(preferredKelas);
-      if (kelasSet.size === 0) kelasSet.add('VII-A');
-
-      const kelasArr = Array.from(kelasSet);
-      const currentKelas = preferredKelas || kelasSelect.value;
-
-      kelasSelect.innerHTML = kelasArr.map(
-        (k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`
-      ).join('');
-
-      if (currentKelas && kelasArr.includes(currentKelas)) {
-        kelasSelect.value = currentKelas;
-      } else {
-        kelasSelect.value = kelasArr[0];
-      }
-
-      syncMapelDropdownByClass(preferredMapel);
-    }
-
-    function refreshFilterDropdowns(preferredKelas = '', preferredMapel = '') {
-      const kelasSet = new Set(dashboardConfig.kelasList || []);
-      const mapelSet = new Set(dashboardConfig.mapelList || []);
-
-      studentsList.forEach((s) => {
-        if (s.kelas) kelasSet.add(String(s.kelas).trim());
-        if (s.mapel) mapelSet.add(String(s.mapel).trim());
-      });
-      if (preferredKelas) kelasSet.add(String(preferredKelas).trim());
-      if (preferredMapel) mapelSet.add(String(preferredMapel).trim());
-
-      const kelasOptions = Array.from(kelasSet).filter(Boolean).sort();
-      const mapelOptions = Array.from(mapelSet).filter(Boolean).sort();
-
-      populateSelect('filter-dash-kelas', kelasOptions, 'Semua Kelas');
-      populateSelect('filter-admin-kelas', kelasOptions, 'Semua Kelas');
-      populateSelect('filter-dash-mapel', mapelOptions, 'Semua Mapel');
-      populateSelect('filter-admin-mapel', mapelOptions, 'Semua Mapel');
-
-      syncClassAndMapelFormDropdowns(preferredKelas, preferredMapel);
-      updateDashboardHeaderBadges();
-    }
-
-    function populateSelect(selectId, items, allLabel) {
-      const el = document.getElementById(selectId);
-      if (!el) return;
-      const currentVal = el.value || 'ALL';
-      el.innerHTML = `<option value="ALL">${allLabel}</option>` + items.map(
-        (item) => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`
-      ).join('');
-      if (currentVal !== 'ALL' && items.includes(currentVal)) {
-        el.value = currentVal;
-      } else {
-        el.value = 'ALL';
-      }
-    }
-
-    window.handleDashboardFilterChange = function() {
-      updateDashboardHeaderBadges();
-      renderDashboardTable();
-    };
-
-    function updateDashboardHeaderBadges() {
-      const selKelas = document.getElementById('filter-dash-kelas')?.value || 'ALL';
-      const selMapel = document.getElementById('filter-dash-mapel')?.value || 'ALL';
-
-      const kelasLabel = selKelas === 'ALL' ? 'Semua Kelas' : selKelas;
-      const mapelLabel = selMapel === 'ALL' ? 'Semua Mapel' : selMapel;
-      const activeKktp = getKktpForStudentOrFilter(selKelas);
-
-      document.getElementById('dash-kelas-badge').textContent = `Kelas: ${kelasLabel}`;
-      document.getElementById('dash-mapel-badge').textContent = `Mapel: ${mapelLabel}`;
-      document.getElementById('dash-kkm-badge').textContent = activeKktp;
-      document.getElementById('stat-kkm-val').textContent = activeKktp;
-    }
-
-    // ==================== COLOR MODE (LIGHT / DARK) & NAVIGATION ====================
-    window.toggleColorMode = function() {
-      const nextMode = dashboardConfig.colorMode === 'dark' ? 'light' : 'dark';
-      dashboardConfig.colorMode = nextMode;
-      document.getElementById('cfg-color-mode').value = nextMode;
-      applyColorModeUI(nextMode);
-    };
-
-    function applyColorModeUI(mode) {
-      const isDark = mode === 'dark';
-      document.body.setAttribute('data-mode', isDark ? 'dark' : 'light');
-
-      const labelText = isDark ? 'Mode Terang' : 'Mode Gelap';
-      const iconName = isDark ? 'sun' : 'moon';
-
-      const dashLabel = document.getElementById('dash-mode-label');
-      const adminLabel = document.getElementById('admin-mode-label');
-      if (dashLabel) dashLabel.textContent = labelText;
-      if (adminLabel) adminLabel.textContent = labelText;
-
-      const iconDesk = document.getElementById('icon-mode-desk');
-      const iconMob = document.getElementById('icon-mode-mob');
-      if (iconDesk) iconDesk.setAttribute('data-lucide', iconName);
-      if (iconMob) iconMob.setAttribute('data-lucide', iconName);
-      lucide.createIcons();
-    }
-
-    window.switchTab = function(tabName) {
-      currentTab = tabName;
-      const viewDash = document.getElementById('view-dashboard');
-      const viewAdmin = document.getElementById('view-admin');
-
-      const navDeskDash = document.getElementById('nav-desk-dashboard');
-      const navDeskAdmin = document.getElementById('nav-desk-admin');
-      const navMobDash = document.getElementById('nav-mob-dashboard');
-      const navMobAdmin = document.getElementById('nav-mob-admin');
-
-      if (tabName === 'dashboard') {
-        viewDash.classList.remove('hidden');
-        viewAdmin.classList.add('hidden');
-
-        navDeskDash.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-theme-soft text-theme';
-        navDeskAdmin.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-adaptive-muted hover:opacity-80 transition-all';
-
-        navMobDash.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all bg-theme text-white shadow-sm';
-        navMobAdmin.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold text-adaptive-muted transition-all';
-
-        refreshFilterDropdowns();
-        renderDashboardTable();
-      } else {
-        viewDash.classList.add('hidden');
-        viewAdmin.classList.remove('hidden');
-
-        navDeskAdmin.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-theme-soft text-theme';
-        navDeskDash.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-adaptive-muted hover:opacity-80 transition-all';
-
-        navMobAdmin.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all bg-theme text-white shadow-sm';
-        navMobDash.className = 'flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold text-adaptive-muted transition-all';
-
-        updateAdminAuthUI();
-        refreshFilterDropdowns();
-        if (!document.getElementById('stu-id').value) {
-          syncClassAndMapelFormDropdowns();
-        }
-        if (currentAdminSubTab === 'kelas_kktp') {
-          renderClassCurriculumEditor();
-        }
-        renderAdminTable();
-      }
-      lucide.createIcons();
-    };
-
-    function applyConfigToUI() {
-      document.body.setAttribute('data-theme', dashboardConfig.temaWarna || 'blue');
-      applyColorModeUI(dashboardConfig.colorMode || 'light');
-
-      // Update Brand Identity (Nama Aplikasi & Tagline)
-      document.title = `${dashboardConfig.appName} - ${dashboardConfig.judulUtama}`;
-      document.getElementById('brand-app-name').textContent = dashboardConfig.appName;
-      document.getElementById('brand-app-tagline').textContent = dashboardConfig.appTagline;
-
-      // Update Dashboard Header & KKTP Badges
-      document.getElementById('dash-title').textContent = dashboardConfig.judulUtama;
-      document.getElementById('dash-subtitle').textContent = dashboardConfig.subJudul;
-      updateDashboardHeaderBadges();
-
-      // Active Component Info Banner
-      const activeParts = [];
-      if (dashboardConfig.showUjian) activeParts.push('Ujian');
-      if (dashboardConfig.showKehadiran) activeParts.push('Kehadiran');
-      if (dashboardConfig.showTugas) activeParts.push('Tugas');
-      const infoEl = document.getElementById('dash-active-components-info');
-      const activeKktp = getKktpForStudentOrFilter(document.getElementById('filter-dash-kelas')?.value || 'ALL');
-      if (infoEl) {
-        infoEl.textContent = activeParts.length > 0
-          ? `Komponen aktif dihitung ke Nilai Akhir: ${activeParts.join(', ')} (KKTP: ${activeKktp}).`
-          : 'Seluruh komponen nilai sedang dalam proses rekapitulasi.';
-      }
-
-      // Update Open/Closed Status
-      const closedCard = document.getElementById('dashboard-closed-card');
-      const openContent = document.getElementById('dashboard-open-content');
-      const badgeStatus = document.getElementById('dash-badge-status');
-
-      if (dashboardConfig.isPublished) {
-        closedCard.classList.add('hidden');
-        openContent.classList.remove('hidden');
-        badgeStatus.textContent = 'Pengumuman Resmi Dibuka';
-      } else {
-        closedCard.classList.remove('hidden');
-        openContent.classList.add('hidden');
-        badgeStatus.textContent = 'Dalam Proses Penilaian';
-        document.getElementById('dash-closed-message').textContent = dashboardConfig.pesanProses;
-      }
-
-      // Toggle Stats Cards
-      const statsGrid = document.getElementById('dash-stats-grid');
-      if (dashboardConfig.showStats) {
-        statsGrid.classList.remove('hidden');
-      } else {
-        statsGrid.classList.add('hidden');
-      }
-
-      // Sync Admin Form Inputs
-      document.getElementById('cfg-app-name').value = dashboardConfig.appName;
-      document.getElementById('cfg-app-tagline').value = dashboardConfig.appTagline;
-      document.getElementById('cfg-is-published').checked = dashboardConfig.isPublished;
-      document.getElementById('cfg-pesan-proses').value = dashboardConfig.pesanProses;
-      document.getElementById('cfg-show-ujian').checked = dashboardConfig.showUjian;
-      document.getElementById('cfg-show-kehadiran').checked = dashboardConfig.showKehadiran;
-      document.getElementById('cfg-show-tugas').checked = dashboardConfig.showTugas;
-      handleComponentToggleUI();
-
-      document.getElementById('cfg-judul-utama').value = dashboardConfig.judulUtama;
-      document.getElementById('cfg-sub-judul').value = dashboardConfig.subJudul;
-      document.getElementById('cfg-tema-warna').value = dashboardConfig.temaWarna;
-      document.getElementById('cfg-color-mode').value = dashboardConfig.colorMode;
-      document.getElementById('cfg-show-stats').checked = dashboardConfig.showStats;
-      toggleStatusPreviewText();
-      updateLiveAveragePreview();
-    }
-
-    window.handleComponentToggleUI = function() {
-      const toggles = [
-        { chk: 'cfg-show-ujian', lbl: 'lbl-comp-ujian' },
-        { chk: 'cfg-show-kehadiran', lbl: 'lbl-comp-kehadiran' },
-        { chk: 'cfg-show-tugas', lbl: 'lbl-comp-tugas' }
-      ];
-      toggles.forEach((item) => {
-        const isOn = document.getElementById(item.chk).checked;
-        const lblEl = document.getElementById(item.lbl);
-        if (isOn) {
-          lblEl.textContent = 'Ditampilkan (Aktif)';
-          lblEl.className = 'text-[10px] font-semibold text-emerald-500';
-        } else {
-          lblEl.textContent = 'Dalam Proses';
-          lblEl.className = 'text-[10px] font-semibold text-amber-500';
-        }
-      });
-    };
-
-    window.toggleStatusPreviewText = function() {
-      const isChecked = document.getElementById('cfg-is-published').checked;
-      const statusBadge = document.getElementById('cfg-status-badge');
-      if (isChecked) {
-        statusBadge.className = 'p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-600 font-medium';
-        statusBadge.textContent = 'Status: TERBUKA — Tabel hasil nilai akan ditampilkan ke publik.';
-      } else {
-        statusBadge.className = 'p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-600 font-medium';
-        statusBadge.textContent = 'Status: DITUTUP — Dashboard disembunyikan dan diganti keterangan proses nilai.';
-      }
-    };
-
-    // ==================== ADMIN AUTHENTICATION ====================
-    function updateAdminAuthUI() {
-      const loginBox = document.getElementById('admin-login-box');
-      const workspace = document.getElementById('admin-workspace');
-      const sidebarStatus = document.getElementById('sidebar-admin-status');
-      const sidebarEmail = document.getElementById('sidebar-admin-email');
-
-      if (isAdminAuthenticated) {
-        loginBox.classList.add('hidden');
-        workspace.classList.remove('hidden');
-        sidebarStatus.classList.remove('hidden');
-        sidebarEmail.textContent = currentAdminEmail;
-      } else {
-        loginBox.classList.remove('hidden');
-        workspace.classList.add('hidden');
-        sidebarStatus.classList.add('hidden');
-      }
-      lucide.createIcons();
-    }
-
-    window.handleAdminLogin = async function(e) {
-      e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
-      const password = document.getElementById('login-password').value;
-      const btn = document.getElementById('btn-login-submit');
-
-      btn.disabled = true;
-      btn.innerHTML = '<span>Memverifikasi...</span>';
-
-      try {
-        if (IS_PREVIEW) {
-          if (email === 'admin@sekolah.id' && password === 'admin123') {
-            isAdminAuthenticated = true;
-            currentAdminEmail = email;
-            updateAdminAuthUI();
-            refreshFilterDropdowns();
-            syncClassAndMapelFormDropdowns();
-            renderAllTables();
-            showCenterConfirmation('Login Berhasil', 'Selamat datang di Panel Kontrol Administrator. Anda dapat mengatur nilai, mapel, KKTP, dan tampilan.', 'success');
-          } else {
-            showToast('Email atau kata sandi demo salah. Gunakan akun pada kotak petunjuk.', 'error');
-          }
-        } else {
-          await signInWithEmailAndPassword(auth, email, password);
-          showCenterConfirmation('Login Berhasil', 'Sesi Administrator aktif dan terhubung dengan Firebase.', 'success');
-        }
-      } catch (err) {
-        let msg = 'Gagal masuk. Periksa kembali email dan kata sandi Anda.';
-        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
-          msg = 'Email atau kata sandi Admin tidak terdaftar/salah.';
-        }
-        showToast(msg, 'error');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i><span>Masuk ke Panel Admin</span>';
-        lucide.createIcons();
-      }
-    };
-
-    window.promptAdminLogout = function() {
-      document.getElementById('logout-modal').classList.remove('hidden');
-      lucide.createIcons();
-    };
-
-    window.closeLogoutModal = function() {
-      document.getElementById('logout-modal').classList.add('hidden');
-    };
-
-    window.confirmAdminLogout = async function() {
-      closeLogoutModal();
-      try {
-        if (IS_PREVIEW) {
-          isAdminAuthenticated = false;
-          currentAdminEmail = '';
-          updateAdminAuthUI();
-        } else {
-          await signOut(auth);
-        }
-        switchTab('dashboard');
-        showCenterConfirmation('Keluar Berhasil', 'Anda telah keluar dari sesi Administrator dengan aman.', 'info');
-      } catch (err) {
-        showToast('Gagal keluar dari sesi.', 'error');
-      }
-    };
-
-    // ==================== SAVE DASHBOARD CONFIGURATION ====================
-    window.saveDashboardConfig = async function() {
-      const btn = document.getElementById('btn-save-config');
-      btn.disabled = true;
-
-      const updatedConfig = {
-        appName: document.getElementById('cfg-app-name').value.trim() || 'EduScore',
-        appTagline: document.getElementById('cfg-app-tagline').value.trim() || 'Portal Hasil Ujian',
-        isPublished: document.getElementById('cfg-is-published').checked,
-        pesanProses: document.getElementById('cfg-pesan-proses').value.trim() || 'Nilai sedang dalam proses pengolahan.',
-        showUjian: document.getElementById('cfg-show-ujian').checked,
-        showKehadiran: document.getElementById('cfg-show-kehadiran').checked,
-        showTugas: document.getElementById('cfg-show-tugas').checked,
-        kelasList: dashboardConfig.kelasList,
-        mapelList: dashboardConfig.mapelList,
-        kelasConfig: dashboardConfig.kelasConfig,
-        kktp: getKktpForStudentOrFilter('ALL'),
-        judulUtama: document.getElementById('cfg-judul-utama').value.trim() || 'Hasil Evaluasi Belajar Siswa',
-        subJudul: document.getElementById('cfg-sub-judul').value.trim() || 'Semester Ganjil',
-        temaWarna: document.getElementById('cfg-tema-warna').value,
-        colorMode: document.getElementById('cfg-color-mode').value,
-        showStats: document.getElementById('cfg-show-stats').checked
-      };
-
-      try {
-        if (IS_PREVIEW) {
-          dashboardConfig = { ...updatedConfig };
-          applyConfigToUI();
-          refreshFilterDropdowns();
-          renderAllTables();
-          showCenterConfirmation('Pengaturan Tersimpan', 'Tampilan dashboard, status publikasi, dan komponen nilai telah diperbarui.', 'success');
-        } else {
-          const configRef = doc(db, 'pengaturan', 'dashboard_config');
-          await setDoc(configRef, {
-            ...updatedConfig,
-            updatedAt: serverTimestamp()
-          }, { merge: true });
-          showCenterConfirmation('Pengaturan Tersimpan', 'Seluruh konfigurasi dashboard berhasil disimpan ke Firebase.', 'success');
-        }
-      } catch (err) {
-        showToast('Gagal menyimpan pengaturan: ' + err.message, 'error');
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    // ==================== EXCEL EXPORT & IMPORT (.XLSX) ====================
-    window.downloadExcelTemplate = function() {
-      if (typeof XLSX === 'undefined') {
-        showToast('Library Excel belum siap. Periksa koneksi internet Anda.', 'error');
+    window.promptClearAllClasses = function() {
+      const keys = Object.keys(dashboardConfig.kelasConfig || {});
+      if (keys.length === 0) {
+        showToast('Daftar kelas sudah kosong.', 'info');
         return;
       }
+      pendingDeleteMode = 'clear_classes';
+      pendingDeleteId = null;
+      pendingBulkIds = [];
+      document.getElementById('delete-modal-title').textContent = `Hapus Semua (${keys.length}) Kelas?`;
+      document.getElementById('delete-modal-text').textContent = 'Seluruh daftar kelas, mata pelajaran, dan KKTP di pengaturan akan dihapus. Anda bisa menambahkan kelas baru kapan saja.';
+      document.getElementById('delete-modal').classList.remove('hidden');
+      lucide.createIcons();
+    };
+    // ==================== EXCEL EXPORT & IMPORT (.XLSX & FALLBACK) ====================
+    function triggerBrowserBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }, 1500);
+    }
+
+    function rowsToCsvBlob(rows) {
+      if (!rows || rows.length === 0) return new Blob([''], { type: 'text/csv;charset=utf-8;' });
+      const headers = Object.keys(rows[0]);
+      const csvLines = [
+        headers.join(','),
+        ...rows.map((row) =>
+          headers
+            .map((h) => {
+              const val = row[h] !== undefined && row[h] !== null ? String(row[h]) : '';
+              return `"${val.replace(/"/g, '""')}"`;
+            })
+            .join(',')
+        )
+      ];
+      return new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    }
+
+    function downloadSpreadsheetSafely(rows, sheetName, baseFilename, colWidths) {
+      try {
+        if (typeof XLSX !== 'undefined' && XLSX && XLSX.utils && XLSX.write) {
+          const worksheet = XLSX.utils.json_to_sheet(rows);
+          if (colWidths) worksheet['!cols'] = colWidths;
+          const workbook = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+          const wbOut = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+          const blob = new Blob([wbOut], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+          });
+          triggerBrowserBlobDownload(blob, `${baseFilename}.xlsx`);
+          return 'xlsx';
+        }
+      } catch (xlsxErr) {
+        console.warn('Fallback ke CSV karena XLSX error:', xlsxErr);
+      }
+
+      const csvBlob = rowsToCsvBlob(rows);
+      triggerBrowserBlobDownload(csvBlob, `${baseFilename}.csv`);
+      return 'csv';
+    }
+
+    window.downloadExcelTemplate = function() {
       const defKelas = dashboardConfig.kelasList[0] || 'VII-A';
       const defMapel =
         (dashboardConfig.kelasConfig[defKelas] && dashboardConfig.kelasConfig[defKelas].mapel[0]) ||
@@ -2549,19 +2639,16 @@ const firebaseConfig = {
           'Penugasan': 'Kerjakan latihan perbaikan hal. 20'
         }
       ];
-      const worksheet = XLSX.utils.json_to_sheet(sampleRows);
-      worksheet['!cols'] = [{ wch: 8 }, { wch: 26 }, { wch: 12 }, { wch: 20 }, { wch: 13 }, { wch: 15 }, { wch: 13 }, { wch: 32 }];
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Template Nilai');
-      XLSX.writeFile(workbook, 'Template_Impor_Nilai_Siswa.xlsx');
-      showToast('Template Excel (.xlsx) berhasil diunduh.', 'success');
+      const fmt = downloadSpreadsheetSafely(
+        sampleRows,
+        'Template Nilai',
+        'Template_Impor_Nilai_Siswa',
+        [{ wch: 8 }, { wch: 26 }, { wch: 12 }, { wch: 20 }, { wch: 13 }, { wch: 15 }, { wch: 13 }, { wch: 32 }]
+      );
+      showToast(`Template Excel (.${fmt}) berhasil diunduh.`, 'success');
     };
 
     window.exportToExcel = function() {
-      if (typeof XLSX === 'undefined') {
-        showToast('Library Excel belum siap.', 'error');
-        return;
-      }
       const filtered = getAdminFilteredStudents();
       if (filtered.length === 0) {
         showToast('Tidak ada data nilai siswa untuk diekspor.', 'error');
@@ -2586,15 +2673,20 @@ const firebaseConfig = {
         };
       });
 
-      const worksheet = XLSX.utils.json_to_sheet(exportRows);
-      worksheet['!cols'] = [
-        { wch: 8 }, { wch: 26 }, { wch: 12 }, { wch: 18 }, { wch: 8 },
-        { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 13 }, { wch: 15 }, { wch: 32 }
-      ];
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Hasil Nilai');
-      XLSX.writeFile(workbook, `Rekap_Hasil_Nilai_Siswa.xlsx`);
-      showToast('Data nilai berhasil diekspor ke Excel (.xlsx).', 'success');
+      const fmt = downloadSpreadsheetSafely(
+        exportRows,
+        'Hasil Nilai',
+        'Rekap_Hasil_Nilai_Siswa',
+        [
+          { wch: 8 }, { wch: 26 }, { wch: 12 }, { wch: 18 }, { wch: 10 },
+          { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 13 }, { wch: 15 }, { wch: 32 }
+        ]
+      );
+      showCenterConfirmation(
+        'Ekspor Berhasil',
+        `Rekap ${exportRows.length} data nilai siswa berhasil diunduh dalam format .${fmt.toUpperCase()}.`,
+        'success'
+      );
     };
 
     window.triggerExcelImport = function() {
@@ -2640,9 +2732,9 @@ const firebaseConfig = {
             const tugasRaw = getVal(['nilai tugas', 'tugas']);
             const penugasanRaw = getVal(['penugasan', 'keterangan', 'catatan']);
 
-            const nomor = parseInt(nomorRaw, 10) || (index + 1);
-            const kelas = kelasRaw ? String(kelasRaw).trim() : (dashboardConfig.kelasList[0] || 'VII-A');
-            const mapel = mapelRaw ? String(mapelRaw).trim() : (dashboardConfig.mapelList[0] || 'Umum');
+            const nomor = parseInt(nomorRaw, 10) || index + 1;
+            const kelas = kelasRaw ? String(kelasRaw).trim() : dashboardConfig.kelasList[0] || 'VII-A';
+            const mapel = mapelRaw ? String(mapelRaw).trim() : dashboardConfig.mapelList[0] || 'Umum';
             const nilaiUjian = Math.min(100, Math.max(0, parseFloat(ujianRaw) || 0));
             const nilaiKehadiran = Math.min(100, Math.max(0, parseFloat(hadirRaw) || 0));
             const nilaiTugas = Math.min(100, Math.max(0, parseFloat(tugasRaw) || 0));
@@ -2678,7 +2770,6 @@ const firebaseConfig = {
             studentsList.sort((a, b) => a.nomor - b.nomor);
             refreshFilterDropdowns();
             renderAllTables();
-            showToast(`${parsedStudents.length} data siswa berhasil diimpor (Mode Preview).`, 'success');
           } else {
             const batch = writeBatch(db);
             const colRef = collection(db, 'nilai_siswa');
@@ -2690,9 +2781,12 @@ const firebaseConfig = {
               });
             });
             await batch.commit();
-            showToast(`${parsedStudents.length} data siswa berhasil diimpor ke Firebase!`, 'success');
           }
-          showCenterConfirmation('Impor Excel Sukses', `${parsedStudents.length} baris data nilai siswa telah berhasil diimpor.`, 'success');
+          showCenterConfirmation(
+            'Impor Excel Sukses',
+            `${parsedStudents.length} baris data nilai siswa telah berhasil diimpor.`,
+            'success'
+          );
         } catch (err) {
           console.error(err);
           showToast('Gagal membaca file Excel: ' + err.message, 'error');
@@ -2896,6 +2990,28 @@ const firebaseConfig = {
             }
             showCenterConfirmation('Hapus Massal Sukses', `${bulkIds.length} data nilai siswa berhasil dihapus dari database.`, 'success');
           }
+        } else if (mode === 'clear_classes') {
+          dashboardConfig.kelasConfig = {};
+          dashboardConfig.kelasList = [];
+          dashboardConfig.mapelList = [];
+          dashboardConfig.kktp = 75;
+
+          if (!IS_PREVIEW && db) {
+            await setDoc(doc(db, 'pengaturan', 'dashboard_config'), {
+              kelasList: [],
+              mapelList: [],
+              kelasConfig: {},
+              kktp: 75,
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+          }
+
+          applyConfigToUI();
+          renderClassCurriculumEditor();
+          refreshFilterDropdowns();
+          syncClassAndMapelFormDropdowns();
+          renderAllTables();
+          showCenterConfirmation('Semua Kelas Dihapus', 'Seluruh daftar kelas telah dikosongkan.', 'success');
         }
       } catch (err) {
         showToast('Gagal menghapus data: ' + err.message, 'error');
