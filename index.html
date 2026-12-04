@@ -477,10 +477,114 @@
     .stat-card-4 {
       background: linear-gradient(145deg, rgba(245, 158, 11, 0.12) 0%, var(--bg-card) 75%);
     }
+
+    /* Splash Loading Screen Animations */
+    @keyframes orbitSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes orbitReverse {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @keyframes shimmerSlide {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    .splash-orbit-cw {
+      animation: orbitSpin 9s linear infinite;
+    }
+
+    .splash-orbit-ccw {
+      animation: orbitReverse 13s linear infinite;
+    }
+
+    .splash-progress-shimmer {
+      background: linear-gradient(90deg, var(--primary) 0%, #38bdf8 50%, var(--primary) 100%);
+      background-size: 200% 100%;
+      animation: shimmerSlide 1.6s linear infinite;
+    }
+
+    .splash-fade-exit {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   </style>
 </head>
 <body data-theme="blue" data-mode="light">
   <div id="app-root">
+    <!-- ==================== SPLASH LOADING SCREEN (BAHASA SUNDA 0% - 100%) ==================== -->
+    <div id="app-splash-loader" class="fixed inset-0 z-[100020] flex items-center justify-center p-5 overflow-hidden" style="background: radial-gradient(circle at 18% 20%, rgba(14, 165, 233, 0.18) 0%, transparent 45%), radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.16) 0%, transparent 48%), var(--bg-app);">
+      <!-- Decorative Ambient Blobs -->
+      <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-theme opacity-10 blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-sky-400 opacity-15 blur-2xl pointer-events-none"></div>
+
+      <div class="glass-panel border-adaptive rounded-3xl max-w-md w-full p-7 sm:p-9 shadow-2xl text-center relative z-10 space-y-6">
+        <!-- Animated SVG Illustration -->
+        <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
+          <!-- Outer Dashed Orbit -->
+          <svg class="absolute inset-0 w-full h-full text-theme/40 splash-orbit-cw" viewBox="0 0 140 140" fill="none">
+            <circle cx="70" cy="70" r="62" stroke="currentColor" stroke-width="2" stroke-dasharray="8 8" />
+            <circle cx="70" cy="8" r="4.5" fill="currentColor" />
+            <circle cx="132" cy="70" r="3.5" fill="#10b981" />
+          </svg>
+          <!-- Inner Counter Orbit -->
+          <svg class="absolute inset-3 w-[120px] h-[120px] text-sky-400/40 splash-orbit-ccw" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="50" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 10" />
+            <circle cx="60" cy="110" r="4" fill="#f59e0b" />
+          </svg>
+
+          <!-- Floating Center Academic Emblem -->
+          <div class="relative w-24 h-24 rounded-3xl bg-theme-soft border border-theme text-theme flex items-center justify-center shadow-lg prep-float">
+            <svg class="w-14 h-14" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Graduation Cap -->
+              <path d="M32 12L8 23L32 34L56 23L32 12Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="3" stroke-linejoin="round" />
+              <path d="M18 28V40C18 44.5 24.3 48 32 48C39.7 48 46 44.5 46 40V28" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M53 25V39" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+              <circle cx="53" cy="41" r="2.5" fill="#f59e0b" />
+              <!-- Sparkle Stars -->
+              <path d="M13 13L14.2 15.8L17 17L14.2 18.2L13 21L11.8 18.2L9 17L11.8 15.8L13 13Z" fill="#10b981" />
+              <path d="M51 11L51.9 13.1L54 14L51.9 14.9L51 17L50.1 14.9L48 14L50.1 13.1L51 11Z" fill="#0ea5e9" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Sundanese Greeting & Dynamic Status -->
+        <div class="space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-theme-soft text-theme text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            <span>Wilujeng Sumping • Portal Hasil Ujian</span>
+          </span>
+          <h2 id="splash-sunda-title" class="text-xl sm:text-2xl font-extrabold text-adaptive-main tracking-tight">
+            Antosan Sakedap Nya...
+          </h2>
+          <p id="splash-sunda-subtitle" class="text-xs sm:text-sm text-adaptive-muted leading-relaxed">
+            Nuju nyiapkeun data peunteun barudak sangkan beresih sareng akurat.
+          </p>
+        </div>
+
+        <!-- Percentage Counter & Animated Progress Bar (0% - 100%) -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="splash-step-label" class="text-adaptive-muted">Mukakeun aplikasi...</span>
+            <span id="splash-percent-text" class="text-base sm:text-lg font-extrabold text-theme tabular-nums">0%</span>
+          </div>
+          <div class="w-full h-3.5 rounded-full surface-subtle border border-adaptive p-0.5 overflow-hidden shadow-inner">
+            <div id="splash-progress-fill" class="h-full rounded-full splash-progress-shimmer transition-all duration-150 ease-out" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-adaptive-muted opacity-80">
+          Mugiya kenging hasil anu nyugemakeun tur barokah.
+        </p>
+      </div>
+    </div>
+
     <!-- Animated Pop-up Notification Container -->
     <div id="toast-container" class="fixed top-4 right-4 z-[100005] flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 md:px-0"></div>
 
@@ -1201,7 +1305,6 @@
     const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
 
     // PASTE FIREBASE CONFIG ANDA DI SINI
-
 const firebaseConfig = {
   apiKey: "AIzaSyC83KUTY8c-34UEDABD3xRnGwJFeruhwPw",
   authDomain: "asas26.firebaseapp.com",
@@ -1284,100 +1387,176 @@ const firebaseConfig = {
       showStats: true
     };
 
-    // Student Scores List
+    // Student Scores List & Curriculum Helper Functions
     let studentsList = [];
 
-    // ==================== HELPER KKTP & MAPEL PER KELAS ====================
-    function normalizeClassCurriculum(rawConfig = {}) {
-      const safeRaw = rawConfig && typeof rawConfig === 'object' ? rawConfig : {};
-      const fallbackKktp = safeRaw.kktp !== undefined && !isNaN(Number(safeRaw.kktp))
-        ? Number(safeRaw.kktp)
-        : 75;
-      const fallbackMapel = Array.isArray(safeRaw.mapelList) && safeRaw.mapelList.length > 0
-        ? safeRaw.mapelList.map((m) => String(m).trim()).filter(Boolean)
-        : ['Matematika'];
-
-      const rawKelasConfig = safeRaw.kelasConfig && typeof safeRaw.kelasConfig === 'object'
-        ? safeRaw.kelasConfig
+    function normalizeClassCurriculum(cfg) {
+      const rawKelasConfig = (cfg && typeof cfg.kelasConfig === 'object' && cfg.kelasConfig !== null)
+        ? cfg.kelasConfig
         : {};
+      const cleanedKelasConfig = {};
+      const allMapelSet = new Set(Array.isArray(cfg && cfg.mapelList) ? cfg.mapelList : []);
 
-      const baseKelas = Array.isArray(safeRaw.kelasList) && safeRaw.kelasList.length > 0
-        ? safeRaw.kelasList
-        : Object.keys(rawKelasConfig);
+      Object.entries(rawKelasConfig).forEach(([kName, kData]) => {
+        const cleanName = String(kName || '').trim();
+        if (!cleanName) return;
+        const mapelArr = Array.isArray(kData && kData.mapel)
+          ? kData.mapel.map((m) => String(m || '').trim()).filter(Boolean)
+          : ['Matematika'];
+        const safeMapels = mapelArr.length > 0 ? Array.from(new Set(mapelArr)) : ['Matematika'];
+        safeMapels.forEach((m) => allMapelSet.add(m));
 
-      const finalKelas = baseKelas.length > 0 ? baseKelas : ['VII-A'];
-      const kelasConfig = {};
-
-      finalKelas.forEach((kelasName) => {
-        const cleanClass = String(kelasName || '').trim();
-        if (!cleanClass) return;
-        const existing = rawKelasConfig[cleanClass];
-        const kktpVal = existing && existing.kktp !== undefined && !isNaN(Number(existing.kktp))
-          ? Number(existing.kktp)
-          : fallbackKktp;
-        const mapelArr = existing && Array.isArray(existing.mapel) && existing.mapel.length > 0
-          ? existing.mapel.map((m) => String(m).trim()).filter(Boolean)
-          : [...fallbackMapel];
-
-        kelasConfig[cleanClass] = {
-          kktp: kktpVal,
-          mapel: mapelArr.length > 0 ? mapelArr : ['Matematika']
+        const parsedKktp = kData && kData.kktp !== undefined ? Number(kData.kktp) : 75;
+        cleanedKelasConfig[cleanName] = {
+          kktp: isNaN(parsedKktp) ? 75 : Math.min(100, Math.max(0, parsedKktp)),
+          mapel: safeMapels
         };
       });
 
-      const allMapel = new Set();
-      Object.values(kelasConfig).forEach((cfg) => {
-        if (Array.isArray(cfg.mapel)) {
-          cfg.mapel.forEach((m) => {
-            if (String(m || '').trim()) allMapel.add(String(m).trim());
-          });
-        }
-      });
+      if (Object.keys(cleanedKelasConfig).length === 0) {
+        const fallbackKelas = Array.isArray(cfg && cfg.kelasList) && cfg.kelasList.length > 0
+          ? cfg.kelasList
+          : ['VII-A'];
+        const fallbackMapel = Array.isArray(cfg && cfg.mapelList) && cfg.mapelList.length > 0
+          ? cfg.mapelList
+          : ['Matematika'];
+        fallbackKelas.forEach((k) => {
+          cleanedKelasConfig[k] = { kktp: 75, mapel: [...fallbackMapel] };
+          fallbackMapel.forEach((m) => allMapelSet.add(m));
+        });
+      }
+
+      const kelasList = Object.keys(cleanedKelasConfig);
+      const mapelList = Array.from(allMapelSet);
+      const firstKelas = kelasList[0];
+      const defaultKktp = firstKelas ? cleanedKelasConfig[firstKelas].kktp : 75;
 
       return {
-        kelasList: Object.keys(kelasConfig),
-        mapelList: Array.from(allMapel),
-        kelasConfig,
-        kktp: fallbackKktp
+        kelasList,
+        mapelList,
+        kelasConfig: cleanedKelasConfig,
+        kktp: defaultKktp
       };
     }
 
-    function getKktpForStudentOrFilter(kelasVal = 'ALL') {
-      if (kelasVal && kelasVal !== 'ALL' && dashboardConfig.kelasConfig && dashboardConfig.kelasConfig[kelasVal]) {
-        const val = Number(dashboardConfig.kelasConfig[kelasVal].kktp);
-        if (!isNaN(val)) return val;
+    function getKktpForStudentOrFilter(kelasName) {
+      if (!kelasName || kelasName === 'ALL') {
+        const keys = Object.keys(dashboardConfig.kelasConfig || {});
+        if (keys.length > 0 && dashboardConfig.kelasConfig[keys[0]]) {
+          return Number(dashboardConfig.kelasConfig[keys[0]].kktp) || 75;
+        }
+        return Number(dashboardConfig.kktp) || 75;
       }
-      const vals = Object.values(dashboardConfig.kelasConfig || {})
-        .map((c) => Number(c && c.kktp))
-        .filter((n) => !isNaN(n));
-      if (vals.length === 0) return Number(dashboardConfig.kktp || 75);
-      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-      return Math.round(avg * 10) / 10;
+      const entry = dashboardConfig.kelasConfig && dashboardConfig.kelasConfig[kelasName];
+      if (entry && entry.kktp !== undefined && !isNaN(Number(entry.kktp))) {
+        return Number(entry.kktp);
+      }
+      return Number(dashboardConfig.kktp) || 75;
     }
 
-    // ==================== DYNAMIC SCORE CALCULATION ====================
     function getEffectiveFinalScore(student) {
-      let sum = 0;
-      let count = 0;
+      const components = [];
       if (dashboardConfig.showUjian) {
-        sum += Number(student.nilaiUjian || 0);
-        count++;
+        components.push(Number(student.nilaiUjian) || 0);
       }
       if (dashboardConfig.showKehadiran) {
-        sum += Number(student.nilaiKehadiran || 0);
-        count++;
+        components.push(Number(student.nilaiKehadiran) || 0);
       }
       if (dashboardConfig.showTugas) {
-        sum += Number(student.nilaiTugas || 0);
-        count++;
+        components.push(Number(student.nilaiTugas) || 0);
       }
-      if (count === 0) return 0;
-      return Math.round((sum / count) * 10) / 10;
+      if (components.length === 0) return 0;
+      const sum = components.reduce((acc, val) => acc + val, 0);
+      return sum / components.length;
     }
 
-    // ==================== INITIALIZATION ====================
+    // ==================== INITIALIZATION & SPLASH LOADER (0% - 100%) ====================
+    let splashCurrentPercent = 0;
+    let isBackendDataReady = false;
+    let splashIntervalId = null;
+
+    const sundaneseLoadingStages = [
+      { min: 0, title: 'Wilujeng Sumping!', sub: 'Nuju mukakeun panto gerbang hasil diajar barudak...', step: 'Ngamimitian sistem...' },
+      { min: 25, title: 'Antosan Sakedap Nya...', sub: 'Nuju nyambungkeun sareng nyusun daptar kelas katut mata pelajaran.', step: 'Nyambungkeun database...' },
+      { min: 55, title: 'Sakedap Deui Rengse...', sub: 'Nuju mariksa peunteun ujian, kahadiran, sareng pancen siswa.', step: 'Mariksa daptar peunteun...' },
+      { min: 85, title: 'Ampir Siap Sadayana!', sub: 'Nuju ngarapihkeun tampilan supados genah ditingalina.', step: 'Ngarapihkeun tampilan...' },
+      { min: 100, title: 'Parantos Siap! Mangga Tingali', sub: 'Hatur nuhun parantos ngantosan. Wilujeng ningali hasil ujian.', step: 'Rengse 100%!' }
+    ];
+
+    function updateSplashUI(percentVal) {
+      const clamped = Math.min(100, Math.max(0, Math.round(percentVal)));
+      const fillEl = document.getElementById('splash-progress-fill');
+      const pctEl = document.getElementById('splash-percent-text');
+      const titleEl = document.getElementById('splash-sunda-title');
+      const subEl = document.getElementById('splash-sunda-subtitle');
+      const stepEl = document.getElementById('splash-step-label');
+
+      if (fillEl) fillEl.style.width = `${clamped}%`;
+      if (pctEl) pctEl.textContent = `${clamped}%`;
+
+      let activeStage = sundaneseLoadingStages[0];
+      for (const st of sundaneseLoadingStages) {
+        if (clamped >= st.min) activeStage = st;
+      }
+      if (titleEl) titleEl.textContent = activeStage.title;
+      if (subEl) subEl.textContent = activeStage.sub;
+      if (stepEl) stepEl.textContent = activeStage.step;
+    }
+
+    function finishSplashScreen() {
+      if (splashIntervalId) {
+        clearInterval(splashIntervalId);
+        splashIntervalId = null;
+      }
+      splashCurrentPercent = 100;
+      updateSplashUI(100);
+
+      setTimeout(() => {
+        const splashEl = document.getElementById('app-splash-loader');
+        if (splashEl && !splashEl.classList.contains('hidden')) {
+          splashEl.classList.add('splash-fade-exit');
+          setTimeout(() => {
+            splashEl.classList.add('hidden');
+          }, 560);
+        }
+      }, 420);
+    }
+
+    function startSplashScreenProgress() {
+      updateSplashUI(0);
+      splashIntervalId = setInterval(() => {
+        if (isBackendDataReady) {
+          // Percepat menuju 100% setelah data benar-benar siap
+          splashCurrentPercent += 9;
+          if (splashCurrentPercent >= 100) {
+            finishSplashScreen();
+          } else {
+            updateSplashUI(splashCurrentPercent);
+          }
+        } else {
+          // Naik bertahap hingga maksimal 92% sambil menunggu data Firebase siap
+          if (splashCurrentPercent < 60) {
+            splashCurrentPercent += 4;
+          } else if (splashCurrentPercent < 85) {
+            splashCurrentPercent += 2;
+          } else if (splashCurrentPercent < 92) {
+            splashCurrentPercent += 1;
+          }
+          updateSplashUI(splashCurrentPercent);
+        }
+      }, 75);
+
+      // Pengaman fallback maksimal 6 detik jika koneksi sangat lambat
+      setTimeout(() => {
+        if (!isBackendDataReady) {
+          isBackendDataReady = true;
+        }
+      }, 6000);
+    }
+
     function initApp() {
       lucide.createIcons();
+      startSplashScreenProgress();
 
       if (IS_PREVIEW) {
         document.getElementById('sidebar-preview-badge').classList.remove('hidden');
@@ -1414,6 +1593,11 @@ const firebaseConfig = {
         resetStudentForm();
         refreshFilterDropdowns();
         renderAllTables();
+
+        // Tandai data siap setelah simulasi inisialisasi selesai
+        setTimeout(() => {
+          isBackendDataReady = true;
+        }, 1200);
       } else {
         try {
           app = initializeApp(firebaseConfig);
@@ -1422,6 +1606,7 @@ const firebaseConfig = {
 
           setupFirebaseListeners();
         } catch (err) {
+          isBackendDataReady = true;
           showToast('Konfigurasi Firebase belum valid. Periksa firebaseConfig Anda.', 'error');
         }
       }
@@ -1832,6 +2017,15 @@ const firebaseConfig = {
 
     // ==================== FIREBASE REALTIME LISTENERS (PRODUCTION) ====================
     function setupFirebaseListeners() {
+      let configLoaded = false;
+      let studentsLoaded = false;
+
+      const checkAllReady = () => {
+        if (configLoaded && studentsLoaded) {
+          isBackendDataReady = true;
+        }
+      };
+
       onAuthStateChanged(auth, (user) => {
         if (user) {
           isAdminAuthenticated = true;
@@ -1879,8 +2073,12 @@ const firebaseConfig = {
           renderClassCurriculumEditor();
         }
         renderAllTables();
+        configLoaded = true;
+        checkAllReady();
       }, (error) => {
         console.error('Gagal memuat konfigurasi:', error);
+        configLoaded = true;
+        checkAllReady();
       });
 
       const qSiswa = query(collection(db, 'nilai_siswa'), orderBy('nomor', 'asc'));
@@ -1891,9 +2089,13 @@ const firebaseConfig = {
         }));
         refreshFilterDropdowns();
         renderAllTables();
+        studentsLoaded = true;
+        checkAllReady();
       }, (error) => {
         console.error('Gagal memuat data siswa:', error);
         showToast('Gagal memuat data nilai dari server.', 'error');
+        studentsLoaded = true;
+        checkAllReady();
       });
     }
 
