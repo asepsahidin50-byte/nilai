@@ -550,42 +550,45 @@
         font-size: 1.35rem;
       }
 
-      #view-dashboard table th,
-      #view-dashboard table td {
-        padding-top: 0.6rem;
-        padding-bottom: 0.6rem;
-        padding-left: 0.25rem;
-        padding-right: 0.25rem;
-        font-size: 0.65rem;
-        line-height: 1.25;
-        word-break: normal;
-        overflow-wrap: break-word;
+      #view-dashboard .mobile-table-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-x pan-y;
       }
 
-      #view-dashboard table th {
-        font-size: 0.56rem;
-        letter-spacing: 0.01em;
-        hyphens: none;
+      #view-dashboard .mobile-table-scroll > table {
+        table-layout: auto;
+        min-width: 720px;
       }
 
-      #view-dashboard table td span.inline-block {
+      #view-dashboard .mobile-table-scroll th,
+      #view-dashboard .mobile-table-scroll td {
+        padding-top: 0.7rem;
+        padding-bottom: 0.7rem;
+        padding-left: 0.55rem;
+        padding-right: 0.55rem;
+        font-size: 0.8125rem;
+        line-height: 1.35;
         white-space: nowrap;
-        padding-left: 0.25rem;
-        padding-right: 0.25rem;
-        font-size: 0.52rem;
       }
 
-      #view-dashboard table span.inline-flex {
-        padding-left: 0.3rem;
-        padding-right: 0.3rem;
-        font-size: 0.52rem;
-        max-width: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
+      #view-dashboard .mobile-table-scroll td:nth-child(2),
+      #view-dashboard .mobile-table-scroll td:last-child {
+        white-space: normal;
+        min-width: 145px;
       }
 
-      #view-dashboard table td:last-child {
+      #view-dashboard .mobile-table-scroll th {
+        font-size: 0.75rem;
+        letter-spacing: 0.02em;
+      }
+
+      #view-dashboard .mobile-table-scroll td span.inline-block,
+      #view-dashboard .mobile-table-scroll td span.inline-flex {
+        white-space: nowrap;
         padding-left: 0.45rem;
+        padding-right: 0.45rem;
+        font-size: 0.75rem;
       }
 
       #admin-workspace .glass-panel {
@@ -813,7 +816,7 @@
                 <p id="dash-subtitle" class="text-adaptive-muted text-sm sm:text-base mt-1">Tahun Ajaran 2026/2027 • Semester Ganjil</p>
               </div>
               <div class="flex items-center gap-2 self-start sm:self-center">
-                <button onclick="toggleColorMode()" class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-adaptive-main surface-subtle px-3.5 py-2 rounded-xl border border-adaptive hover:opacity-80 transition">
+                <button onclick="toggleColorMode()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-adaptive-main surface-subtle px-3.5 py-2 rounded-xl border border-adaptive hover:opacity-80 transition">
                   <i data-lucide="sun-moon" class="w-4 h-4 text-theme"></i>
                   <span id="dash-mode-label">Mode Gelap</span>
                 </button>
@@ -897,7 +900,7 @@
                 </div>
               </div>
 
-              <div class="w-full">
+              <div class="w-full mobile-table-scroll">
                 <table class="w-full text-left border-collapse table-fixed sm:table-auto">
                   <thead>
                     <tr class="surface-subtle border-b border-adaptive text-[10px] sm:text-xs font-bold uppercase tracking-wider text-adaptive-muted">
