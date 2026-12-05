@@ -558,18 +558,34 @@
         padding-right: 0.25rem;
         font-size: 0.65rem;
         line-height: 1.25;
-        word-break: break-word;
+        word-break: normal;
+        overflow-wrap: break-word;
       }
 
       #view-dashboard table th {
         font-size: 0.56rem;
         letter-spacing: 0.01em;
+        hyphens: none;
+      }
+
+      #view-dashboard table td span.inline-block {
+        white-space: nowrap;
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+        font-size: 0.52rem;
       }
 
       #view-dashboard table span.inline-flex {
-        padding-left: 0.35rem;
-        padding-right: 0.35rem;
-        font-size: 0.58rem;
+        padding-left: 0.3rem;
+        padding-right: 0.3rem;
+        font-size: 0.52rem;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      #view-dashboard table td:last-child {
+        padding-left: 0.45rem;
       }
 
       #admin-workspace .glass-panel {
