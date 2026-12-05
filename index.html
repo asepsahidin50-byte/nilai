@@ -1444,7 +1444,6 @@
     const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
 
     // PASTE FIREBASE CONFIG ANDA DI SINI
-    const firebaseConfig = {
   apiKey: "AIzaSyAcyAX6G62iuvj_rANqA0M7DLqX3cKDrC0",
   authDomain: "asas-4e732.firebaseapp.com",
   projectId: "asas-4e732",
@@ -1772,10 +1771,23 @@
             const hasExplicitKelasConfig =
               data && data.kelasConfig && typeof data.kelasConfig === 'object';
             const normalized = normalizeClassCurriculum(data, hasExplicitKelasConfig);
+            const mergedKelasList =
+              hasExplicitKelasConfig && Array.isArray(data.kelasList)
+                ? data.kelasList
+                    .map((k) => String(k || '').trim())
+                    .filter((k) => Boolean(k) && Object.prototype.hasOwnProperty.call(normalized.kelasConfig, k))
+                : normalized.kelasList;
+            const finalKelasList = Array.from(
+              new Set([
+                ...mergedKelasList,
+                ...Object.keys(normalized.kelasConfig)
+              ])
+            );
+
             dashboardConfig = {
               ...dashboardConfig,
               ...data,
-              kelasList: normalized.kelasList,
+              kelasList: finalKelasList,
               mapelList: normalized.mapelList,
               kelasConfig: normalized.kelasConfig,
               kktp: normalized.kktp
@@ -1996,13 +2008,17 @@
     };
 
     function refreshFilterDropdowns(preferredKelas = null, preferredMapel = null) {
+      const hasConfiguredClasses =
+        dashboardConfig.kelasConfig && typeof dashboardConfig.kelasConfig === 'object';
       const kelasSet = new Set(dashboardConfig.kelasList || []);
       const mapelSet = new Set(dashboardConfig.mapelList || []);
 
-      studentsList.forEach((s) => {
-        if (s.kelas) kelasSet.add(String(s.kelas).trim());
-        if (s.mapel) mapelSet.add(String(s.mapel).trim());
-      });
+      if (!hasConfiguredClasses) {
+        studentsList.forEach((s) => {
+          if (s.kelas) kelasSet.add(String(s.kelas).trim());
+          if (s.mapel) mapelSet.add(String(s.mapel).trim());
+        });
+      }
 
       // Urutkan daftar kelas secara alami (mis. VII-A, VII-B, VIII-A, IX-A, X-1, XII-F) agar tidak acak
       const sortKelasNatural = (a, b) =>
@@ -2108,11 +2124,7 @@
         if (selKelas !== 'ALL' && dashboardConfig.kelasConfig && dashboardConfig.kelasConfig[selKelas]) {
           allowedMapels = dashboardConfig.kelasConfig[selKelas].mapel || [];
         } else {
-          const setM = new Set(dashboardConfig.mapelList || []);
-          studentsList.forEach((s) => {
-            if (s.mapel) setM.add(String(s.mapel).trim());
-          });
-          allowedMapels = Array.from(setM);
+          allowedMapels = Array.from(new Set(dashboardConfig.mapelList || []));
         }
 
         mapelFilterEl.innerHTML =
@@ -2458,7 +2470,7 @@
 
     window.handleUpdateClassCurriculum = async function(e) {
       e.preventDefault();
-      const oldName = document.getElementById('edit-class-original-name').value;
+      const oldName = document.getElementById('edit-class-original-name').value.trim();
       const newName = document.getElementById('edit-class-name-input').value.trim();
       const newKktp = parseFloat(document.getElementById('edit-class-kktp-input').value);
       const newMapelArr = document.getElementById('edit-class-mapel-input').value
@@ -2471,23 +2483,51 @@
         return;
       }
 
-      const updatedConfig = { ...(dashboardConfig.kelasConfig || {}) };
-      if (oldName && oldName !== newName) {
-        delete updatedConfig[oldName];
+      const updatedConfig = {};
+      const existingEntries = Object.entries(dashboardConfig.kelasConfig || {});
+      for (const [kName, kCfg] of existingEntries) {
+        const cleanK = String(kName).trim();
+        if (oldName && cleanK === oldName) {
+          if (cleanK !== newName && Object.prototype.hasOwnProperty.call(updatedConfig, newName)) {
+            continue;
+          }
+          updatedConfig[newName] = {
+            kktp: isNaN(newKktp) ? 75 : Math.min(100, Math.max(0, newKktp)),
+            mapel: newMapelArr.length > 0 ? Array.from(new Set(newMapelArr)) : ['Matematika']
+          };
+        } else {
+          updatedConfig[cleanK] = {
+            kktp: kCfg && kCfg.kktp !== undefined ? Number(kCfg.kktp) : 75,
+            mapel: kCfg && Array.isArray(kCfg.mapel) ? [...kCfg.mapel] : ['Matematika']
+          };
+        }
       }
 
-      updatedConfig[newName] = {
-        kktp: isNaN(newKktp) ? 75 : newKktp,
-        mapel: newMapelArr.length > 0 ? newMapelArr : ['Matematika']
-      };
+      if (!oldName || !Object.prototype.hasOwnProperty.call(updatedConfig, newName)) {
+        updatedConfig[newName] = {
+          kktp: isNaN(newKktp) ? 75 : Math.min(100, Math.max(0, newKktp)),
+          mapel: newMapelArr.length > 0 ? Array.from(new Set(newMapelArr)) : ['Matematika']
+        };
+      }
 
-      const normalized = normalizeClassCurriculum({
-        ...dashboardConfig,
-        kelasConfig: updatedConfig
-      });
+      // Sinkronkan juga data nilai siswa pada kelas yang diganti namanya jika ada
+      if (oldName && oldName !== newName) {
+        studentsList = studentsList.map((stu) =>
+          String(stu.kelas || '').trim() === oldName ? { ...stu, kelas: newName } : stu
+        );
+      }
 
-      dashboardConfig.kelasList = normalized.kelasList;
-      dashboardConfig.mapelList = normalized.mapelList;
+      const normalized = normalizeClassCurriculum(
+        {
+          ...dashboardConfig,
+          kelasList: Object.keys(updatedConfig),
+          kelasConfig: updatedConfig
+        },
+        true
+      );
+
+      dashboardConfig.kelasList = [...normalized.kelasList];
+      dashboardConfig.mapelList = [...normalized.mapelList];
       dashboardConfig.kelasConfig = normalized.kelasConfig;
       dashboardConfig.kktp = getKktpForStudentOrFilter('ALL');
 
@@ -2499,7 +2539,7 @@
             kelasConfig: dashboardConfig.kelasConfig,
             kktp: dashboardConfig.kktp,
             updatedAt: serverTimestamp()
-          }, { merge: true });
+          });
         } catch (err) {
           showToast('Gagal menyimpan perubahan kelas ke Firebase: ' + err.message, 'error');
         }
@@ -2511,7 +2551,7 @@
       syncClassAndMapelFormDropdowns(newName, dashboardConfig.kelasConfig[newName].mapel[0]);
       renderClassCurriculumEditor();
       renderAllTables();
-      showCenterConfirmation('Kelas Diperbarui', `Data kelas "${newName}", KKTP, dan mata pelajaran berhasil disimpan.`, 'success');
+      showCenterConfirmation('Kelas Diperbarui', `Kelas "${oldName || newName}" berhasil diperbarui menjadi "${newName}".`, 'success');
     };
 
     window.removeMapelFromClass = async function(encodedClassName, encodedMapelName) {
@@ -2650,23 +2690,40 @@
 
     window.removeClassCurriculum = async function(encodedClassName) {
       try {
-        const className = decodeURIComponent(encodedClassName);
-        if (!dashboardConfig.kelasConfig || !Object.prototype.hasOwnProperty.call(dashboardConfig.kelasConfig, className)) {
+        const className = decodeURIComponent(encodedClassName).trim();
+        const currentConfig = { ...(dashboardConfig.kelasConfig || {}) };
+        const matchedKey = Object.keys(currentConfig).find(
+          (k) => String(k).trim() === className
+        );
+
+        if (!matchedKey) {
           showToast('Data kelas tidak ditemukan.', 'error');
           return;
         }
-        delete dashboardConfig.kelasConfig[className];
-        const normalized = normalizeClassCurriculum(dashboardConfig, true);
-        dashboardConfig.kelasList = normalized.kelasList;
-        dashboardConfig.mapelList = normalized.mapelList;
+
+        delete currentConfig[matchedKey];
+        const remainingKeys = Object.keys(currentConfig).filter(
+          (k) => String(k).trim() !== '' && String(k).trim() !== className
+        );
+
+        const rebuiltConfig = {};
+        remainingKeys.forEach((k) => {
+          rebuiltConfig[k] = currentConfig[k];
+        });
+
+        const normalized = normalizeClassCurriculum(
+          {
+            ...dashboardConfig,
+            kelasList: remainingKeys,
+            kelasConfig: rebuiltConfig
+          },
+          true
+        );
+
+        dashboardConfig.kelasList = [...normalized.kelasList];
+        dashboardConfig.mapelList = [...normalized.mapelList];
         dashboardConfig.kelasConfig = normalized.kelasConfig;
         dashboardConfig.kktp = getKktpForStudentOrFilter('ALL');
-
-        applyConfigToUI();
-        renderClassCurriculumEditor();
-        refreshFilterDropdowns();
-        syncClassAndMapelFormDropdowns();
-        renderAllTables();
 
         if (!IS_PREVIEW && db) {
           await setDoc(doc(db, 'pengaturan', 'dashboard_config'), {
@@ -2675,10 +2732,16 @@
             kelasConfig: dashboardConfig.kelasConfig,
             kktp: dashboardConfig.kktp,
             updatedAt: serverTimestamp()
-          }, { merge: true });
+          });
         }
 
-        showCenterConfirmation('Kelas Dihapus', `Kelas "${className}" beserta mapel & KKTP-nya telah dihapus.`, 'success');
+        applyConfigToUI();
+        renderClassCurriculumEditor();
+        refreshFilterDropdowns();
+        syncClassAndMapelFormDropdowns();
+        renderAllTables();
+
+        showCenterConfirmation('Kelas Dihapus', `Kelas "${matchedKey}" beserta mapel & KKTP-nya telah dihapus.`, 'success');
       } catch (err) {
         console.error('Gagal menghapus kelas:', err);
         showToast('Gagal menghapus kelas: ' + err.message, 'error');
