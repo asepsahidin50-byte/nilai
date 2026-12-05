@@ -812,6 +812,7 @@
                       <th class="py-3 px-1 sm:px-2.5 text-center w-[11%] sm:w-auto">Ujian</th>
                       <th class="py-3 px-1 sm:px-2.5 text-center w-[11%] sm:w-auto">Hadir</th>
                       <th class="py-3 px-1 sm:px-2.5 text-center w-[11%] sm:w-auto">Tugas</th>
+                      <th class="py-3 px-1 sm:px-2.5 text-center w-[11%] sm:w-auto">Remedial</th>
                       <th class="py-3 px-1.5 sm:px-3 text-center w-[12%] sm:w-auto">Akhir</th>
                       <th class="py-3 px-1.5 sm:px-3 text-center w-[11%] sm:w-auto">Keterangan</th>
                       <th class="py-3 px-2 sm:px-3 text-left w-[16%] sm:w-auto">Penugasan</th>
@@ -1094,8 +1095,7 @@
                       <select id="stu-mapel" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme"></select>
                     </div>
                   </div>
-
-                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
                     <div>
                       <label class="block text-xs font-semibold text-adaptive-main mb-1">Nilai Ujian (0-100)</label>
                       <input type="number" id="stu-ujian" min="0" max="100" step="0.1" required oninput="updateLiveAveragePreview()" placeholder="85" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
@@ -1108,7 +1108,11 @@
                       <label class="block text-xs font-semibold text-adaptive-main mb-1">Nilai Tugas (0-100)</label>
                       <input type="number" id="stu-tugas" min="0" max="100" step="0.1" required oninput="updateLiveAveragePreview()" placeholder="88" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
                     </div>
-                    <div class="rounded-xl bg-theme-soft border border-theme px-3 py-2 flex flex-col justify-center">
+                    <div>
+                      <label class="block text-xs font-semibold text-adaptive-main mb-1">Nilai Remedial (Opsional)</label>
+                      <input type="number" id="stu-remedial" min="0" max="100" step="0.1" oninput="updateLiveAveragePreview()" placeholder="Kosong jika tidak" class="w-full px-3 py-2 input-adaptive rounded-xl text-xs sm:text-sm ring-theme" />
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 rounded-xl bg-theme-soft border border-theme px-3 py-2 flex flex-col justify-center">
                       <span class="text-[10px] font-bold uppercase tracking-wider text-theme">Estimasi Akhir</span>
                       <span id="stu-preview-akhir" class="text-lg font-extrabold text-theme">0.0</span>
                     </div>
@@ -1127,17 +1131,21 @@
                 </form>
 
                 <!-- Admin Filter & Bulk Delete Toolbar -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-                  <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2">
+                  <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 flex-1">
                     <select id="filter-admin-kelas" onchange="renderAdminTable()" class="px-3 py-2 input-adaptive rounded-xl text-xs font-semibold ring-theme">
                       <option value="ALL">Semua Kelas</option>
                     </select>
                     <select id="filter-admin-mapel" onchange="renderAdminTable()" class="px-3 py-2 input-adaptive rounded-xl text-xs font-semibold ring-theme">
                       <option value="ALL">Semua Mapel</option>
                     </select>
+                    <div class="relative col-span-2 sm:w-64">
+                      <i data-lucide="search" class="w-4 h-4 text-adaptive-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                      <input type="text" id="search-admin-input" oninput="renderAdminTable()" placeholder="Cari nama siswa, kelas, atau no..." class="w-full pl-9 pr-3 py-2 input-adaptive rounded-xl text-xs font-medium ring-theme" />
+                    </div>
                   </div>
 
-                  <button type="button" onclick="promptBulkDelete()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-500 text-xs font-bold transition flex items-center justify-center gap-1.5 self-start sm:self-auto">
+                  <button type="button" onclick="promptBulkDelete()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-500 text-xs font-bold transition flex items-center justify-center gap-1.5 self-start lg:self-auto shrink-0">
                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                     <span id="btn-bulk-delete-label">Hapus Nilai Terfilter (0)</span>
                   </button>
@@ -1154,6 +1162,7 @@
                         <th class="py-3 px-1.5 sm:px-2 text-center">Ujian</th>
                         <th class="py-3 px-1.5 sm:px-2 text-center">Hadir</th>
                         <th class="py-3 px-1.5 sm:px-2 text-center">Tugas</th>
+                        <th class="py-3 px-1.5 sm:px-2 text-center">Remedial</th>
                         <th class="py-3 px-2 sm:px-3 text-center">Akhir</th>
                         <th class="hidden lg:table-cell py-3 px-3">Keterangan & Penugasan</th>
                         <th class="py-3 px-2 sm:px-3 text-right">Aksi</th>
@@ -1472,15 +1481,31 @@ const firebaseConfig = {
         components.push(Number(student.nilaiTugas) || 0);
       }
 
+      let baseScore = 0;
       if (components.length === 0) {
         const u = Number(student.nilaiUjian) || 0;
         const k = Number(student.nilaiKehadiran) || 0;
         const t = Number(student.nilaiTugas) || 0;
-        return (u + k + t) / 3;
+        baseScore = (u + k + t) / 3;
+      } else {
+        const total = components.reduce((sum, val) => sum + val, 0);
+        baseScore = total / components.length;
       }
 
-      const total = components.reduce((sum, val) => sum + val, 0);
-      return total / components.length;
+      const hasRemedial =
+        student.nilaiRemedial !== undefined &&
+        student.nilaiRemedial !== null &&
+        student.nilaiRemedial !== '' &&
+        !isNaN(Number(student.nilaiRemedial));
+
+      if (hasRemedial) {
+        const remVal = Number(student.nilaiRemedial);
+        const kelasKktp = getKktpForStudentOrFilter(student.kelas);
+        const adjustedRem = remVal >= kelasKktp ? Math.min(remVal, Math.max(kelasKktp, baseScore)) : remVal;
+        return Math.max(baseScore, adjustedRem);
+      }
+
+      return baseScore;
     }
 
     // ==================== ADMIN AUTHENTICATION ====================
@@ -2167,6 +2192,7 @@ const firebaseConfig = {
             nilaiUjian: 92,
             nilaiKehadiran: 100,
             nilaiTugas: 90,
+            nilaiRemedial: null,
             penugasan: 'Tuntas sangat baik, lanjut pengayaan Bab 3'
           },
           {
@@ -2178,7 +2204,8 @@ const firebaseConfig = {
             nilaiUjian: 70,
             nilaiKehadiran: 75,
             nilaiTugas: 72,
-            penugasan: 'Kerjakan tugas perbaikan ringkasan teks LKS hal. 28'
+            nilaiRemedial: 80,
+            penugasan: 'Sudah mengikuti remedial ringkasan teks LKS hal. 28'
           }
         ];
 
@@ -2638,6 +2665,7 @@ const firebaseConfig = {
           'Nilai Ujian': 88,
           'Nilai Kehadiran': 100,
           'Nilai Tugas': 85,
+          'Nilai Remedial': '',
           'Penugasan': 'Sudah tuntas dengan baik'
         },
         {
@@ -2648,14 +2676,15 @@ const firebaseConfig = {
           'Nilai Ujian': 70,
           'Nilai Kehadiran': 90,
           'Nilai Tugas': 72,
-          'Penugasan': 'Kerjakan latihan perbaikan hal. 20'
+          'Nilai Remedial': 78,
+          'Penugasan': 'Sudah mengikuti remedial latihan hal. 20'
         }
       ];
       const fmt = downloadSpreadsheetSafely(
         sampleRows,
         'Template Nilai',
         'Template_Impor_Nilai_Siswa',
-        [{ wch: 8 }, { wch: 26 }, { wch: 12 }, { wch: 20 }, { wch: 13 }, { wch: 15 }, { wch: 13 }, { wch: 32 }]
+        [{ wch: 8 }, { wch: 26 }, { wch: 12 }, { wch: 20 }, { wch: 13 }, { wch: 15 }, { wch: 13 }, { wch: 15 }, { wch: 32 }]
       );
       showToast(`Template Excel (.${fmt}) berhasil diunduh.`, 'success');
     };
@@ -2670,6 +2699,7 @@ const firebaseConfig = {
       const exportRows = filtered.map((s) => {
         const akhir = getEffectiveFinalScore(s);
         const kelasKktp = getKktpForStudentOrFilter(s.kelas);
+        const hasRem = s.nilaiRemedial !== undefined && s.nilaiRemedial !== null && s.nilaiRemedial !== '' && !isNaN(Number(s.nilaiRemedial));
         return {
           'Nomor': s.nomor,
           'Nama Siswa': s.nama,
@@ -2679,8 +2709,9 @@ const firebaseConfig = {
           'Nilai Ujian': dashboardConfig.showUjian ? Number(s.nilaiUjian) : 'Dalam Proses',
           'Nilai Kehadiran': dashboardConfig.showKehadiran ? Number(s.nilaiKehadiran) : 'Dalam Proses',
           'Nilai Tugas': dashboardConfig.showTugas ? Number(s.nilaiTugas) : 'Dalam Proses',
+          'Nilai Remedial': hasRem ? Number(s.nilaiRemedial) : '-',
           'Nilai Akhir': Number(akhir.toFixed(1)),
-          'Keterangan': akhir >= kelasKktp ? 'Tuntas' : 'Belum Tuntas',
+          'Keterangan': akhir >= kelasKktp ? (hasRem ? 'Tuntas (Remedial)' : 'Tuntas') : 'Belum Tuntas',
           'Penugasan': s.penugasan || '-'
         };
       });
@@ -2691,7 +2722,7 @@ const firebaseConfig = {
         'Rekap_Hasil_Nilai_Siswa',
         [
           { wch: 8 }, { wch: 26 }, { wch: 12 }, { wch: 18 }, { wch: 10 },
-          { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 13 }, { wch: 15 }, { wch: 32 }
+          { wch: 14 }, { wch: 16 }, { wch: 14 }, { wch: 15 }, { wch: 13 }, { wch: 18 }, { wch: 32 }
         ]
       );
       showCenterConfirmation(
@@ -2742,6 +2773,7 @@ const firebaseConfig = {
             const ujianRaw = getVal(['nilai ujian', 'ujian']);
             const hadirRaw = getVal(['nilai kehadiran', 'kehadiran', 'absensi']);
             const tugasRaw = getVal(['nilai tugas', 'tugas']);
+            const remedialRaw = getVal(['nilai remedial', 'remedial', 'perbaikan']);
             const penugasanRaw = getVal(['penugasan', 'keterangan', 'catatan']);
 
             const nomor = parseInt(nomorRaw, 10) || index + 1;
@@ -2750,6 +2782,8 @@ const firebaseConfig = {
             const nilaiUjian = Math.min(100, Math.max(0, parseFloat(ujianRaw) || 0));
             const nilaiKehadiran = Math.min(100, Math.max(0, parseFloat(hadirRaw) || 0));
             const nilaiTugas = Math.min(100, Math.max(0, parseFloat(tugasRaw) || 0));
+            const hasRemImport = remedialRaw !== undefined && String(remedialRaw).trim() !== '' && String(remedialRaw).trim() !== '-' && !isNaN(parseFloat(remedialRaw));
+            const nilaiRemedial = hasRemImport ? Math.min(100, Math.max(0, parseFloat(remedialRaw))) : null;
             const penugasan = penugasanRaw ? String(penugasanRaw).trim() : '';
 
             const studentObj = {
@@ -2760,6 +2794,7 @@ const firebaseConfig = {
               nilaiUjian,
               nilaiKehadiran,
               nilaiTugas,
+              nilaiRemedial,
               penugasan
             };
             studentObj.nilaiAkhir = getEffectiveFinalScore(studentObj);
@@ -2812,7 +2847,10 @@ const firebaseConfig = {
       const u = parseFloat(document.getElementById('stu-ujian').value) || 0;
       const k = parseFloat(document.getElementById('stu-kehadiran').value) || 0;
       const t = parseFloat(document.getElementById('stu-tugas').value) || 0;
-      const eff = getEffectiveFinalScore({ nilaiUjian: u, nilaiKehadiran: k, nilaiTugas: t });
+      const remRaw = document.getElementById('stu-remedial')?.value;
+      const kelasVal = document.getElementById('stu-kelas')?.value || '';
+      const nilaiRemedial = remRaw !== undefined && remRaw !== '' && !isNaN(parseFloat(remRaw)) ? parseFloat(remRaw) : null;
+      const eff = getEffectiveFinalScore({ kelas: kelasVal, nilaiUjian: u, nilaiKehadiran: k, nilaiTugas: t, nilaiRemedial });
       document.getElementById('stu-preview-akhir').textContent = eff.toFixed(1);
     };
 
@@ -2829,6 +2867,10 @@ const firebaseConfig = {
         const nilaiUjian = parseFloat(document.getElementById('stu-ujian').value);
         const nilaiKehadiran = parseFloat(document.getElementById('stu-kehadiran').value);
         const nilaiTugas = parseFloat(document.getElementById('stu-tugas').value);
+        const remRaw = document.getElementById('stu-remedial')?.value;
+        const nilaiRemedial = remRaw !== undefined && remRaw !== '' && !isNaN(parseFloat(remRaw))
+          ? Math.min(100, Math.max(0, parseFloat(remRaw)))
+          : null;
         const penugasan = document.getElementById('stu-penugasan').value.trim();
 
         if (!nama || isNaN(nomor) || isNaN(nilaiUjian) || isNaN(nilaiKehadiran) || isNaN(nilaiTugas)) {
@@ -2844,6 +2886,7 @@ const firebaseConfig = {
           nilaiUjian,
           nilaiKehadiran,
           nilaiTugas,
+          nilaiRemedial,
           penugasan
         };
         payload.nilaiAkhir = getEffectiveFinalScore(payload);
@@ -2902,6 +2945,10 @@ const firebaseConfig = {
       document.getElementById('stu-ujian').value = stu.nilaiUjian;
       document.getElementById('stu-kehadiran').value = stu.nilaiKehadiran;
       document.getElementById('stu-tugas').value = stu.nilaiTugas;
+      const remInput = document.getElementById('stu-remedial');
+      if (remInput) {
+        remInput.value = stu.nilaiRemedial !== undefined && stu.nilaiRemedial !== null && stu.nilaiRemedial !== '' ? stu.nilaiRemedial : '';
+      }
       document.getElementById('stu-penugasan').value = stu.penugasan || '';
       updateLiveAveragePreview();
 
@@ -2921,6 +2968,8 @@ const firebaseConfig = {
       document.getElementById('stu-ujian').value = '';
       document.getElementById('stu-kehadiran').value = '';
       document.getElementById('stu-tugas').value = '';
+      const remInput = document.getElementById('stu-remedial');
+      if (remInput) remInput.value = '';
       document.getElementById('stu-penugasan').value = '';
       document.getElementById('stu-preview-akhir').textContent = '0.0';
 
@@ -3055,83 +3104,153 @@ const firebaseConfig = {
     function getAdminFilteredStudents() {
       const selKelas = document.getElementById('filter-admin-kelas')?.value || 'ALL';
       const selMapel = document.getElementById('filter-admin-mapel')?.value || 'ALL';
+      const keyword = (document.getElementById('search-admin-input')?.value || '').toLowerCase().trim();
 
       return studentsList.filter((s) => {
         const sKelas = String(s.kelas || dashboardConfig.kelasList[0] || '').trim();
         const sMapel = String(s.mapel || dashboardConfig.mapelList[0] || '').trim();
         const matchKelas = selKelas === 'ALL' || sKelas === selKelas;
         const matchMapel = selMapel === 'ALL' || sMapel === selMapel;
-        return matchKelas && matchMapel;
+        const matchKeyword =
+          !keyword ||
+          String(s.nomor).includes(keyword) ||
+          (s.nama || '').toLowerCase().includes(keyword) ||
+          sKelas.toLowerCase().includes(keyword) ||
+          sMapel.toLowerCase().includes(keyword);
+        return matchKelas && matchMapel && matchKeyword;
       });
     }
 
-    function renderAllTables() {
-      renderDashboardTable();
-      renderAdminTable();
+    window.handleQuickInlineScoreUpdate = async function(id, field, rawVal) {
+      const idx = studentsList.findIndex((s) => s.id === id);
+      if (idx === -1) return;
+
+      const stu = { ...studentsList[idx] };
+      if (field === 'nilaiRemedial') {
+        const trimmed = String(rawVal ?? '').trim();
+        stu.nilaiRemedial = trimmed === '' || isNaN(Number(trimmed))
+          ? null
+          : Math.min(100, Math.max(0, parseFloat(trimmed)));
+      } else {
+        const numVal = parseFloat(rawVal);
+        if (isNaN(numVal)) {
+          renderAdminTable();
+          return;
+        }
+        stu[field] = Math.min(100, Math.max(0, numVal));
+      }
+
+      stu.nilaiAkhir = getEffectiveFinalScore(stu);
+      studentsList[idx] = stu;
+
+      if (!IS_PREVIEW && db) {
+        try {
+          await updateDoc(doc(db, 'nilai_siswa', id), {
+            [field]: stu[field],
+            nilaiAkhir: stu.nilaiAkhir,
+            updatedAt: serverTimestamp()
+          });
+        } catch (err) {
+          showToast('Gagal memperbarui nilai langsung: ' + err.message, 'error');
+        }
+      }
+
+      renderAllTables();
+      showToast(`Nilai "${stu.nama}" diperbarui langsung (Akhir: ${stu.nilaiAkhir.toFixed(1)}).`, 'success');
+    };
+
+    function getKktpBadgeHtml(score, kktp, hasRemedial = false) {
+      if (score >= kktp) {
+        const label = hasRemedial ? 'Tuntas (Rem)' : 'Tuntas';
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">${label}</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30">Remedial</span>`;
     }
 
-    function updateSummaryStats(targetList) {
-      const total = targetList.length;
-      const selKelas = document.getElementById('filter-dash-kelas')?.value || 'ALL';
-      const kktp = getKktpForStudentOrFilter(selKelas);
-      document.getElementById('stat-total-siswa').textContent = total;
-      document.getElementById('stat-kkm-val').textContent = kktp;
+    function updateSummaryStats(filteredList) {
+      const totalSiswaEl = document.getElementById('stat-total-siswa');
+      const rataKelasEl = document.getElementById('stat-rata-kelas');
+      const tertinggiEl = document.getElementById('stat-nilai-tertinggi');
+      const tuntasKkmEl = document.getElementById('stat-tuntas-kkm');
+      const statKkmValEl = document.getElementById('stat-kkm-val');
 
-      if (total === 0) {
-        document.getElementById('stat-rata-kelas').textContent = '0.0';
-        document.getElementById('stat-nilai-tertinggi').textContent = '0.0';
-        document.getElementById('stat-tuntas-kkm').textContent = '0 Siswa';
+      const selKelas = document.getElementById('filter-dash-kelas')?.value || 'ALL';
+      const activeKktp = getKktpForStudentOrFilter(selKelas);
+      if (statKkmValEl) statKkmValEl.textContent = activeKktp;
+
+      if (!filteredList || filteredList.length === 0) {
+        if (totalSiswaEl) totalSiswaEl.textContent = '0';
+        if (rataKelasEl) rataKelasEl.textContent = '0.0';
+        if (tertinggiEl) tertinggiEl.textContent = '0.0';
+        if (tuntasKkmEl) tuntasKkmEl.textContent = '0 Siswa';
         return;
       }
 
-      const scores = targetList.map((s) => getEffectiveFinalScore(s));
-      const sumAkhir = scores.reduce((acc, val) => acc + val, 0);
-      const maxAkhir = Math.max(...scores);
-      const tuntasCount = targetList.filter((s) => getEffectiveFinalScore(s) >= getKktpForStudentOrFilter(s.kelas)).length;
+      let sumAkhir = 0;
+      let maxAkhir = 0;
+      let tuntasCount = 0;
 
-      document.getElementById('stat-rata-kelas').textContent = (sumAkhir / total).toFixed(1);
-      document.getElementById('stat-nilai-tertinggi').textContent = maxAkhir.toFixed(1);
-      document.getElementById('stat-tuntas-kkm').textContent = `${tuntasCount} / ${total}`;
-    }
+      filteredList.forEach((s) => {
+        const eff = getEffectiveFinalScore(s);
+        const stuKktp = getKktpForStudentOrFilter(s.kelas);
+        sumAkhir += eff;
+        if (eff > maxAkhir) maxAkhir = eff;
+        if (eff >= stuKktp) tuntasCount++;
+      });
 
-    function getKktpBadgeHtml(score, kktp) {
-      const isTuntas = Number(score) >= Number(kktp);
-      if (isTuntas) {
-        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-emerald-500/15 text-emerald-600 border border-emerald-500/30 whitespace-nowrap">Tuntas</span>`;
-      }
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold bg-rose-500/15 text-rose-500 border border-rose-500/30 whitespace-nowrap">Remedial</span>`;
-    }
-
-    function renderComponentValueCell(isShown, value) {
-      if (isShown) {
-        return `<span class="font-semibold text-adaptive-main">${Number(value)}</span>`;
-      }
-      return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 border border-amber-500/30 text-[9px] sm:text-[11px] font-semibold whitespace-nowrap">Proses</span>`;
+      const avgAkhir = sumAkhir / filteredList.length;
+      if (totalSiswaEl) totalSiswaEl.textContent = String(filteredList.length);
+      if (rataKelasEl) rataKelasEl.textContent = avgAkhir.toFixed(1);
+      if (tertinggiEl) tertinggiEl.textContent = maxAkhir.toFixed(1);
+      if (tuntasKkmEl) tuntasKkmEl.textContent = `${tuntasCount} Siswa`;
     }
 
     window.renderDashboardTable = function() {
       const tbody = document.getElementById('dashboard-table-body');
       const emptyState = document.getElementById('dashboard-empty-state');
-      const filtered = getDashboardFilteredStudents();
+      if (!tbody) return;
 
+      const filtered = getDashboardFilteredStudents();
       updateSummaryStats(filtered);
 
       if (filtered.length === 0) {
         tbody.innerHTML = '';
-        emptyState.classList.remove('hidden');
+        if (emptyState) emptyState.classList.remove('hidden');
         return;
       }
 
-      emptyState.classList.add('hidden');
+      if (emptyState) emptyState.classList.add('hidden');
       tbody.innerHTML = filtered.map((s) => {
         const effScore = getEffectiveFinalScore(s);
-        const akhirFormatted = effScore.toFixed(1);
         const kelasDisplay = s.kelas || dashboardConfig.kelasList[0] || '-';
-        const kktp = getKktpForStudentOrFilter(kelasDisplay);
-        const isTuntas = effScore >= kktp;
-        const scoreColor = isTuntas ? 'text-emerald-500' : 'text-rose-500';
         const mapelDisplay = s.mapel || dashboardConfig.mapelList[0] || '-';
-        const penugasanText = s.penugasan ? escapeHtml(s.penugasan) : '';
+        const kktp = getKktpForStudentOrFilter(kelasDisplay);
+        const hasRem =
+          s.nilaiRemedial !== undefined &&
+          s.nilaiRemedial !== null &&
+          s.nilaiRemedial !== '' &&
+          !isNaN(Number(s.nilaiRemedial));
+
+        const ujianCell =
+          dashboardConfig.showUjian !== false
+            ? `<span class="font-bold text-adaptive-main">${Number(s.nilaiUjian)}</span>`
+            : `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px] font-semibold">Proses</span>`;
+
+        const hadirCell =
+          dashboardConfig.showKehadiran !== false
+            ? `<span class="font-bold text-adaptive-main">${Number(s.nilaiKehadiran)}</span>`
+            : `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px] font-semibold">Proses</span>`;
+
+        const tugasCell =
+          dashboardConfig.showTugas !== false
+            ? `<span class="font-bold text-adaptive-main">${Number(s.nilaiTugas)}</span>`
+            : `<span class="inline-block px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px] font-semibold">Proses</span>`;
+
+        const remedialCell = hasRem
+          ? `<span class="font-bold text-sky-600 dark:text-sky-300">${Number(s.nilaiRemedial)}</span>`
+          : `<span class="text-adaptive-muted text-xs">-</span>`;
+
+        const penugasanText = s.penugasan ? escapeHtml(s.penugasan) : '-';
 
         return `
           <tr class="table-row-hover transition-colors align-top sm:align-middle">
@@ -3140,24 +3259,26 @@ const firebaseConfig = {
               <div class="font-bold text-adaptive-main leading-snug break-words">${escapeHtml(s.nama)}</div>
               <div class="flex flex-wrap items-center gap-1 mt-1">
                 <span class="inline-flex px-1.5 py-0.5 rounded surface-subtle border border-adaptive text-[10px] font-semibold text-adaptive-main">${escapeHtml(kelasDisplay)}</span>
-                <span class="md:hidden text-[10px] text-adaptive-muted truncate max-w-[110px]">• ${escapeHtml(mapelDisplay)}</span>
+                <span class="md:hidden text-[10px] text-adaptive-muted truncate">• ${escapeHtml(mapelDisplay)}</span>
               </div>
             </td>
-            <td class="hidden md:table-cell py-3 px-3 text-xs font-semibold text-adaptive-muted">${escapeHtml(mapelDisplay)}</td>
-            <td class="py-3 px-1 sm:px-2.5 text-center">${renderComponentValueCell(dashboardConfig.showUjian, s.nilaiUjian)}</td>
-            <td class="py-3 px-1 sm:px-2.5 text-center">${renderComponentValueCell(dashboardConfig.showKehadiran, s.nilaiKehadiran)}</td>
-            <td class="py-3 px-1 sm:px-2.5 text-center">${renderComponentValueCell(dashboardConfig.showTugas, s.nilaiTugas)}</td>
-            <td class="py-3 px-1.5 sm:px-3 text-center font-extrabold text-sm sm:text-base ${scoreColor}">${akhirFormatted}</td>
-            <td class="py-3 px-1.5 sm:px-3 text-center">
-              ${getKktpBadgeHtml(effScore, kktp)}
-            </td>
-            <td class="py-3 px-2 sm:px-3 text-left">
-              <span class="text-[11px] sm:text-xs text-adaptive-muted leading-snug break-words">${penugasanText || '-'}</span>
-            </td>
+            <td class="hidden md:table-cell py-3 px-3 text-xs font-medium text-adaptive-muted">${escapeHtml(mapelDisplay)}</td>
+            <td class="py-3 px-1 sm:px-2.5 text-center">${ujianCell}</td>
+            <td class="py-3 px-1 sm:px-2.5 text-center">${hadirCell}</td>
+            <td class="py-3 px-1 sm:px-2.5 text-center">${tugasCell}</td>
+            <td class="py-3 px-1 sm:px-2.5 text-center">${remedialCell}</td>
+            <td class="py-3 px-1.5 sm:px-3 text-center font-extrabold text-theme">${effScore.toFixed(1)}</td>
+            <td class="py-3 px-1.5 sm:px-3 text-center">${getKktpBadgeHtml(effScore, kktp, hasRem)}</td>
+            <td class="py-3 px-2 sm:px-3 text-xs text-adaptive-muted break-words">${penugasanText}</td>
           </tr>
         `;
       }).join('');
     };
+
+    function renderAllTables() {
+      renderDashboardTable();
+      renderAdminTable();
+    }
 
     window.renderAdminTable = function() {
       const tbody = document.getElementById('admin-table-body');
@@ -3180,6 +3301,7 @@ const firebaseConfig = {
         const effScore = getEffectiveFinalScore(s);
         const kelasDisplay = s.kelas || dashboardConfig.kelasList[0] || '-';
         const kktp = getKktpForStudentOrFilter(kelasDisplay);
+        const hasRem = s.nilaiRemedial !== undefined && s.nilaiRemedial !== null && s.nilaiRemedial !== '' && !isNaN(Number(s.nilaiRemedial));
         const mapelDisplay = s.mapel || dashboardConfig.mapelList[0] || '-';
         const penugasanText = s.penugasan ? escapeHtml(s.penugasan) : '-';
 
@@ -3194,13 +3316,22 @@ const firebaseConfig = {
               </div>
             </td>
             <td class="hidden md:table-cell py-3 px-3 text-xs font-medium text-adaptive-muted">${escapeHtml(mapelDisplay)}</td>
-            <td class="py-3 px-1 sm:px-2 text-center">${renderComponentValueCell(dashboardConfig.showUjian, s.nilaiUjian)}</td>
-            <td class="py-3 px-1 sm:px-2 text-center">${renderComponentValueCell(dashboardConfig.showKehadiran, s.nilaiKehadiran)}</td>
-            <td class="py-3 px-1 sm:px-2 text-center">${renderComponentValueCell(dashboardConfig.showTugas, s.nilaiTugas)}</td>
+            <td class="py-2.5 px-1 sm:px-2 text-center">
+              <input type="number" min="0" max="100" step="0.1" value="${Number(s.nilaiUjian)}" onchange="handleQuickInlineScoreUpdate('${s.id}', 'nilaiUjian', this.value)" title="Ubah langsung Nilai Ujian" class="w-14 sm:w-16 px-1.5 py-1 text-center input-adaptive rounded-lg text-xs font-bold ring-theme" />
+            </td>
+            <td class="py-2.5 px-1 sm:px-2 text-center">
+              <input type="number" min="0" max="100" step="0.1" value="${Number(s.nilaiKehadiran)}" onchange="handleQuickInlineScoreUpdate('${s.id}', 'nilaiKehadiran', this.value)" title="Ubah langsung Kehadiran" class="w-14 sm:w-16 px-1.5 py-1 text-center input-adaptive rounded-lg text-xs font-bold ring-theme" />
+            </td>
+            <td class="py-2.5 px-1 sm:px-2 text-center">
+              <input type="number" min="0" max="100" step="0.1" value="${Number(s.nilaiTugas)}" onchange="handleQuickInlineScoreUpdate('${s.id}', 'nilaiTugas', this.value)" title="Ubah langsung Nilai Tugas" class="w-14 sm:w-16 px-1.5 py-1 text-center input-adaptive rounded-lg text-xs font-bold ring-theme" />
+            </td>
+            <td class="py-2.5 px-1 sm:px-2 text-center">
+              <input type="number" min="0" max="100" step="0.1" value="${hasRem ? Number(s.nilaiRemedial) : ''}" placeholder="-" onchange="handleQuickInlineScoreUpdate('${s.id}', 'nilaiRemedial', this.value)" title="Ubah langsung Nilai Remedial" class="w-14 sm:w-16 px-1.5 py-1 text-center input-adaptive rounded-lg text-xs font-bold text-sky-600 dark:text-sky-300 ring-theme" />
+            </td>
             <td class="py-3 px-1.5 sm:px-3 text-center font-extrabold text-theme">${effScore.toFixed(1)}</td>
             <td class="hidden lg:table-cell py-3 px-3">
               <div class="flex items-center gap-1.5">
-                ${getKktpBadgeHtml(effScore, kktp)}
+                ${getKktpBadgeHtml(effScore, kktp, hasRem)}
                 <span class="text-xs text-adaptive-muted truncate max-w-[180px]" title="${penugasanText}">${penugasanText}</span>
               </div>
             </td>
