@@ -1646,7 +1646,9 @@ const firebaseConfig = {
         (docSnap) => {
           if (docSnap.exists()) {
             const data = docSnap.data();
-            const normalized = normalizeClassCurriculum(data);
+            const hasExplicitKelasConfig =
+              data && data.kelasConfig && typeof data.kelasConfig === 'object';
+            const normalized = normalizeClassCurriculum(data, hasExplicitKelasConfig);
             dashboardConfig = {
               ...dashboardConfig,
               ...data,
@@ -1912,10 +1914,15 @@ const firebaseConfig = {
       const mapelSelect = document.getElementById('stu-mapel');
       if (!kelasSelect || !mapelSelect) return;
 
-      const kelasOptions =
-        dashboardConfig.kelasList && dashboardConfig.kelasList.length > 0
-          ? dashboardConfig.kelasList
-          : ['VII-A'];
+      const kelasOptions = Array.isArray(dashboardConfig.kelasList)
+        ? dashboardConfig.kelasList
+        : [];
+
+      if (kelasOptions.length === 0) {
+        kelasSelect.innerHTML = `<option value="">-- Belum ada kelas --</option>`;
+        mapelSelect.innerHTML = `<option value="">-- Belum ada mapel --</option>`;
+        return;
+      }
 
       const targetKelas =
         selectedKelas && kelasOptions.includes(selectedKelas)
@@ -1938,6 +1945,10 @@ const firebaseConfig = {
       if (!kelasSelect || !mapelSelect) return;
 
       const activeKelas = kelasSelect.value;
+      if (!activeKelas) {
+        mapelSelect.innerHTML = `<option value="">-- Belum ada mapel --</option>`;
+        return;
+      }
       const kelasEntry = dashboardConfig.kelasConfig && dashboardConfig.kelasConfig[activeKelas];
       const mapelOptions =
         kelasEntry && Array.isArray(kelasEntry.mapel) && kelasEntry.mapel.length > 0
@@ -2509,7 +2520,7 @@ const firebaseConfig = {
     window.removeClassCurriculum = async function(encodedClassName) {
       try {
         const className = decodeURIComponent(encodedClassName);
-        if (!dashboardConfig.kelasConfig || !dashboardConfig.kelasConfig[className]) {
+        if (!dashboardConfig.kelasConfig || !Object.prototype.hasOwnProperty.call(dashboardConfig.kelasConfig, className)) {
           showToast('Data kelas tidak ditemukan.', 'error');
           return;
         }
@@ -2519,6 +2530,12 @@ const firebaseConfig = {
         dashboardConfig.mapelList = normalized.mapelList;
         dashboardConfig.kelasConfig = normalized.kelasConfig;
         dashboardConfig.kktp = getKktpForStudentOrFilter('ALL');
+
+        applyConfigToUI();
+        renderClassCurriculumEditor();
+        refreshFilterDropdowns();
+        syncClassAndMapelFormDropdowns();
+        renderAllTables();
 
         if (!IS_PREVIEW && db) {
           await setDoc(doc(db, 'pengaturan', 'dashboard_config'), {
@@ -2530,12 +2547,7 @@ const firebaseConfig = {
           }, { merge: true });
         }
 
-        applyConfigToUI();
-        renderClassCurriculumEditor();
-        refreshFilterDropdowns();
-        syncClassAndMapelFormDropdowns();
-        renderAllTables();
-        showToast(`Kelas "${className}" berhasil dihapus.`, 'success');
+        showCenterConfirmation('Kelas Dihapus', `Kelas "${className}" beserta mapel & KKTP-nya telah dihapus.`, 'success');
       } catch (err) {
         console.error('Gagal menghapus kelas:', err);
         showToast('Gagal menghapus kelas: ' + err.message, 'error');
