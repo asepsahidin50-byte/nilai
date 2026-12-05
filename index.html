@@ -1463,6 +1463,7 @@ const firebaseConfig = {
   messagingSenderId: "18630002393",
   appId: "1:18630002393:web:22f8023de40563909360c8"
 };
+
     // ==================== APPLICATION STATE ====================
     let app = null;
     let auth = null;
@@ -2244,6 +2245,8 @@ const firebaseConfig = {
     let splashCurrentPercent = 0;
     let isBackendDataReady = false;
     let splashIntervalId = null;
+    let splashMaxTimeoutId = null;
+    let isSplashFinished = false;
 
     const sundaneseLoadingStages = [
       { min: 0, title: 'Wilujeng Sumping!', sub: 'Nuju mukakeun panto gerbang hasil diajar barudak...', step: 'Ngamimitian sistem...' },
@@ -2261,83 +2264,158 @@ const firebaseConfig = {
       } catch (_) {}
     }
 
+    function hideSplashOverlayImmediate() {
+      try {
+        const splashEl = document.getElementById('app-splash-loader');
+        if (splashEl) {
+          splashEl.classList.add('splash-fade-exit');
+          splashEl.style.opacity = '0';
+          splashEl.style.pointerEvents = 'none';
+          setTimeout(() => {
+            if (splashEl) {
+              splashEl.classList.add('hidden');
+              splashEl.style.display = 'none';
+            }
+          }, 300);
+        }
+      } catch (_) {}
+    }
+
     function updateSplashUI(percentVal) {
-      const clamped = Math.min(100, Math.max(0, Math.round(percentVal)));
-      const fillEl = document.getElementById('splash-progress-fill');
-      const pctEl = document.getElementById('splash-percent-text');
-      const titleEl = document.getElementById('splash-sunda-title');
-      const subEl = document.getElementById('splash-sunda-subtitle');
-      const stepEl = document.getElementById('splash-step-label');
+      try {
+        const clamped = Math.min(100, Math.max(0, Math.round(percentVal)));
+        const fillEl = document.getElementById('splash-progress-fill');
+        const pctEl = document.getElementById('splash-percent-text');
+        const titleEl = document.getElementById('splash-sunda-title');
+        const subEl = document.getElementById('splash-sunda-subtitle');
+        const stepEl = document.getElementById('splash-step-label');
 
-      if (fillEl) fillEl.style.width = `${clamped}%`;
-      if (pctEl) pctEl.textContent = `${clamped}%`;
+        if (fillEl) fillEl.style.width = `${clamped}%`;
+        if (pctEl) pctEl.textContent = `${clamped}%`;
 
-      let activeStage = sundaneseLoadingStages[0];
-      for (const st of sundaneseLoadingStages) {
-        if (clamped >= st.min) activeStage = st;
-      }
-      if (titleEl) titleEl.textContent = activeStage.title;
-      if (subEl) subEl.textContent = activeStage.sub;
-      if (stepEl) stepEl.textContent = activeStage.step;
+        let activeStage = sundaneseLoadingStages[0];
+        for (const st of sundaneseLoadingStages) {
+          if (clamped >= st.min) activeStage = st;
+        }
+        if (titleEl) titleEl.textContent = activeStage.title;
+        if (subEl) subEl.textContent = activeStage.sub;
+        if (stepEl) stepEl.textContent = activeStage.step;
+      } catch (_) {}
     }
 
     function finishSplashScreen() {
+      if (isSplashFinished) return;
+      isSplashFinished = true;
+
       if (splashIntervalId) {
         clearInterval(splashIntervalId);
         splashIntervalId = null;
       }
+      if (splashMaxTimeoutId) {
+        clearTimeout(splashMaxTimeoutId);
+        splashMaxTimeoutId = null;
+      }
+
       splashCurrentPercent = 100;
       updateSplashUI(100);
 
       setTimeout(() => {
-        const splashEl = document.getElementById('app-splash-loader');
-        if (splashEl && !splashEl.classList.contains('hidden')) {
-          splashEl.classList.add('splash-fade-exit');
-          setTimeout(() => {
-            splashEl.classList.add('hidden');
-          }, 560);
-        }
-      }, 420);
+        hideSplashOverlayImmediate();
+      }, 250);
     }
 
     function startSplashScreenProgress() {
-      updateSplashUI(1);
-      splashCurrentPercent = 1;
+      isSplashFinished = false;
+      splashCurrentPercent = 2;
+      updateSplashUI(splashCurrentPercent);
+
       if (splashIntervalId) {
         clearInterval(splashIntervalId);
         splashIntervalId = null;
       }
-      splashIntervalId = setInterval(() => {
+      if (splashMaxTimeoutId) {
+        clearTimeout(splashMaxTimeoutId);
+        splashMaxTimeoutId = null;
+      }
+
+      // Gunakan requestAnimationFrame + interval cadangan agar tetap jalan meskipun timer dibatasi lingkungan deploy
+      let lastTick = performance.now();
+      const tickProgress = (now) => {
+        if (isSplashFinished) return;
+        const deltaMs = Math.max(16, now - lastTick);
+        lastTick = now;
+        const stepFactor = deltaMs / 70;
+
         if (isBackendDataReady) {
-          // Percepat menuju 100% setelah data benar-benar siap
-          splashCurrentPercent += 12;
+          splashCurrentPercent += 14 * stepFactor;
+          if (splashCurrentPercent >= 100) {
+            finishSplashScreen();
+            return;
+          }
+          updateSplashUI(splashCurrentPercent);
+        } else {
+          if (splashCurrentPercent < 55) {
+            splashCurrentPercent += 4.5 * stepFactor;
+          } else if (splashCurrentPercent < 82) {
+            splashCurrentPercent += 2.5 * stepFactor;
+          } else if (splashCurrentPercent < 94) {
+            splashCurrentPercent += 1.2 * stepFactor;
+          }
+          updateSplashUI(splashCurrentPercent);
+        }
+
+        requestAnimationFrame(tickProgress);
+      };
+
+      requestAnimationFrame(tickProgress);
+
+      splashIntervalId = setInterval(() => {
+        if (isSplashFinished) return;
+        if (isBackendDataReady) {
+          splashCurrentPercent += 16;
           if (splashCurrentPercent >= 100) {
             finishSplashScreen();
           } else {
             updateSplashUI(splashCurrentPercent);
           }
-        } else {
-          // Naik bertahap hingga maksimal 92% sambil menunggu data Firebase siap
-          if (splashCurrentPercent < 60) {
-            splashCurrentPercent += 5;
-          } else if (splashCurrentPercent < 85) {
-            splashCurrentPercent += 3;
-          } else if (splashCurrentPercent < 92) {
-            splashCurrentPercent += 2;
-          }
+        } else if (splashCurrentPercent < 94) {
+          splashCurrentPercent += 3;
           updateSplashUI(splashCurrentPercent);
         }
-      }, 75);
+      }, 80);
 
-      // Pengaman fallback maksimal 4 detik agar layar pembuka selalu berjalan & selesai
-      setTimeout(() => {
+      // Pengaman tegas maksimal 2.5 detik agar tidak pernah stagnan di 0% atau menggantung saat di-deploy
+      splashMaxTimeoutId = setTimeout(() => {
         isBackendDataReady = true;
-      }, 4000);
+        finishSplashScreen();
+      }, 2500);
+    }
+
+    function isFirebaseConfigPlaceholder() {
+      const apiKey = String(firebaseConfig?.apiKey || '');
+      const projectId = String(firebaseConfig?.projectId || '');
+      return (
+        !apiKey ||
+        apiKey.includes('CONTOH') ||
+        apiKey.includes('ISI_DENGAN') ||
+        !projectId ||
+        projectId.includes('nama-project') ||
+        projectId.includes('ISI_DENGAN')
+      );
     }
 
     function initApp() {
       startSplashScreenProgress();
       refreshIconsSafely();
+
+      try {
+        applyConfigToUI();
+        resetStudentForm();
+        refreshFilterDropdowns();
+        renderAllTables();
+      } catch (uiInitErr) {
+        console.warn('Inisialisasi awal UI:', uiInitErr);
+      }
 
       if (IS_PREVIEW) {
         updateFirebaseStatusUI('preview', `Preview aktif • Project: ${firebaseConfig.projectId}`);
@@ -2345,7 +2423,6 @@ const firebaseConfig = {
         document.getElementById('mobile-preview-banner')?.classList.remove('hidden');
         document.getElementById('login-preview-hint')?.classList.remove('hidden');
 
-        // Maksimal 2 data dummy in-memory untuk demonstrasi
         studentsList = [
           {
             id: 'demo-1',
@@ -2379,22 +2456,41 @@ const firebaseConfig = {
         renderAllTables();
         refreshIconsSafely();
 
-        // Tandai data siap setelah simulasi inisialisasi selesai
         setTimeout(() => {
           isBackendDataReady = true;
-        }, 900);
+        }, 700);
       } else {
         try {
+          if (isFirebaseConfigPlaceholder()) {
+            updateFirebaseStatusUI('error', 'Isi firebaseConfig asli terlebih dahulu');
+            showToast('Perhatian: firebaseConfig masih berisi data contoh. Ganti dengan konfigurasi proyek Firebase Anda.', 'error');
+            setTimeout(() => {
+              isBackendDataReady = true;
+              finishSplashScreen();
+            }, 900);
+            return;
+          }
+
           updateFirebaseStatusUI('connected', `Menghubungkan ke ${firebaseConfig.projectId}...`);
           app = initializeApp(firebaseConfig);
           auth = getAuth(app);
           db = getFirestore(app);
 
           setupFirebaseListeners();
+
+          // Pastikan splash tetap selesai meskipun Firestore lambat merespons pada jaringan pertama kali
+          setTimeout(() => {
+            if (!isBackendDataReady) {
+              isBackendDataReady = true;
+            }
+          }, 2000);
         } catch (err) {
-          isBackendDataReady = true;
           updateFirebaseStatusUI('error', 'Konfigurasi Firebase belum valid');
           showToast('Konfigurasi Firebase belum valid. Periksa firebaseConfig Anda.', 'error');
+          setTimeout(() => {
+            isBackendDataReady = true;
+            finishSplashScreen();
+          }, 900);
         }
       }
     }
