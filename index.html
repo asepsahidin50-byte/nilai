@@ -2004,8 +2004,12 @@
         if (s.mapel) mapelSet.add(String(s.mapel).trim());
       });
 
-      const allKelas = Array.from(kelasSet);
-      const allMapel = Array.from(mapelSet);
+      // Urutkan daftar kelas secara alami (mis. VII-A, VII-B, VIII-A, IX-A, X-1, XII-F) agar tidak acak
+      const sortKelasNatural = (a, b) =>
+        String(a).localeCompare(String(b), 'id', { numeric: true, sensitivity: 'base' });
+
+      const allKelas = Array.from(kelasSet).sort(sortKelasNatural);
+      const allMapel = Array.from(mapelSet).sort(sortKelasNatural);
 
       const filterIds = [
         { id: 'filter-dash-kelas', list: allKelas, allLabel: 'Semua Kelas' },
@@ -2038,7 +2042,9 @@
       if (!kelasSelect || !mapelSelect) return;
 
       const kelasOptions = Array.isArray(dashboardConfig.kelasList)
-        ? dashboardConfig.kelasList
+        ? [...dashboardConfig.kelasList].sort((a, b) =>
+            String(a).localeCompare(String(b), 'id', { numeric: true, sensitivity: 'base' })
+          )
         : [];
 
       if (kelasOptions.length === 0) {
